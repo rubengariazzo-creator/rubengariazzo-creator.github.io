@@ -38,7 +38,21 @@ h1 { font-size: 2rem; margin: 0 0 4px; font-weight: 600; }
   background: linear-gradient(100deg, transparent 15%, rgba(255,255,255,.22) 45%, transparent 75%), repeating-linear-gradient(180deg, rgba(255,255,255,.09) 0 1px, rgba(0,0,0,.06) 1px 2px), linear-gradient(180deg, #b5bbc3, #8f959d 55%, #7b8189);
   box-shadow: inset 0 1px 0 rgba(255,255,255,.6), inset 0 -1px 0 rgba(0,0,0,.45), 0 1px 0 rgba(0,0,0,.7), 0 0 .9rem rgba(122,31,46,.55);
 }
-@media (prefers-reduced-motion: reduce) { .plaque { transition: none; } .plaque:active { transform: none; } }
+/* Reward screen, in the spirit of the site's pixel rocket screen: the heart stays put, a halo breathes behind it. */
+.bravo { position: fixed; inset: 0; z-index: 50; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 28px; padding: 16px; background: rgba(10,12,15,.94); animation: bravo-in .3s ease-out both; cursor: pointer; }
+.bravo.sortie { animation: bravo-out .4s ease-in both; }
+.bravo p { margin: 0; max-width: 34rem; text-align: center; font-size: clamp(1.6rem, 4vw + 1rem, 3rem); font-weight: 700; color: var(--accent); overflow-wrap: anywhere; text-shadow: 0 0 1.2rem rgba(122,31,46,.8); }
+.bravo .halo { position: relative; width: min(46vw, 220px); aspect-ratio: 1; display: grid; place-items: center; }
+.bravo .halo::before { content: ""; position: absolute; inset: -45%; border-radius: 50%; background: radial-gradient(circle, rgba(242,163,173,.85) 0%, rgba(200,54,74,.5) 32%, rgba(122,31,46,.18) 52%, rgba(122,31,46,0) 70%); animation: halo 1.6s ease-in-out infinite; }
+.bravo .halo svg { position: relative; width: 100%; height: 100%; animation: coeur-pop .5s cubic-bezier(.3,1.6,.5,1) .15s both; }
+@keyframes bravo-in { from { opacity: 0; } }
+@keyframes bravo-out { to { opacity: 0; } }
+@keyframes halo { 50% { transform: scale(1.12); opacity: .7; } }
+@keyframes coeur-pop { from { transform: scale(.4); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) {
+  .plaque { transition: none; } .plaque:active { transform: none; }
+  .bravo, .bravo.sortie, .bravo .halo::before, .bravo .halo svg { animation: none; }
+}
 .coeurs strong { font-size: 1.2rem; }
 .rangee { display: flex; gap: 6px; flex-wrap: wrap; }
 .coeur { width: 34px; height: 34px; image-rendering: pixelated; }
@@ -152,6 +166,25 @@ function afficherCoeurs() {
   });
 }
 
+// Full-screen reward: closes on its own, or on a click/key once it has had time to be seen.
+function bravo(n) {
+  const texte = n >= 2 ? "Trop trop fort 😮 t'es sûr d'avoir besoin d'entraînement ?" : "Bravoooooooooooooo";
+  const ecran = document.createElement("div");
+  ecran.className = "bravo";
+  ecran.setAttribute("role", "status");
+  ecran.innerHTML = `<p>${texte}</p><div class="halo">${coeurSVG(false).replace('class="coeur"', 'class="grand"')}</div>`;
+  document.body.appendChild(ecran);
+  let ferme = false;
+  const fermer = () => {
+    if (ferme) return; ferme = true;
+    document.removeEventListener("keydown", fermer);
+    ecran.classList.add("sortie");
+    setTimeout(() => ecran.remove(), 400);
+  };
+  setTimeout(() => { ecran.addEventListener("click", fermer); document.addEventListener("keydown", fermer); }, 700);
+  setTimeout(fermer, n >= 2 ? 4000 : 2600);
+}
+
 function bouton(texte, classe) {
   const b = document.createElement("button");
   b.type = "button"; b.textContent = texte; b.className = "plaque" + (classe ? " " + classe : "");
@@ -174,7 +207,12 @@ exos.forEach(exo => {
   };
   bIndices.addEventListener("click", () => { indices.hidden = false; bIndices.hidden = true; bCorrection.hidden = false; });
   bCorrection.addEventListener("click", () => { correction.hidden = false; bCorrection.hidden = true; });
-  bBon.addEventListener("click", () => { gagnes.has(id) ? gagnes.delete(id) : gagnes.add(id); sauver(); majBon(); afficherCoeurs(); });
+  bBon.addEventListener("click", () => {
+    const gagne = !gagnes.has(id);
+    gagne ? gagnes.add(id) : gagnes.delete(id);
+    sauver(); majBon(); afficherCoeurs();
+    if (gagne) bravo(gagnes.size);
+  });
   actions.append(bIndices, bCorrection, bBon);
   majBon();
 });
