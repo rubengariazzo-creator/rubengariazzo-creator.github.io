@@ -16,23 +16,40 @@ body { margin: 0; background: var(--fond); color: var(--texte); font: 17px/1.5 "
 main { max-width: 760px; margin: 0 auto; padding: 32px 16px 64px; }
 h1 { font-size: 2rem; margin: 0 0 4px; font-weight: 600; }
 .sous { color: var(--doux); margin: 0 0 24px; }
-.coeurs { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; padding: 14px 16px; background: var(--carte); border: 1px solid var(--trait); border-radius: 10px; margin-bottom: 24px; }
+.coeurs { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; padding: 14px 16px; margin-bottom: 24px; }
+/* Same plates as the main site: dark gunmetal when idle, brushed steel when lit. */
+.coeurs, .exo {
+  border-radius: 3px;
+  background: repeating-linear-gradient(180deg, rgba(255,255,255,.025) 0 1px, rgba(0,0,0,.05) 1px 2px), linear-gradient(180deg, #23282f, #1a1e23 60%, #16191d);
+  box-shadow: inset 0 1px 0 rgba(170,196,224,.22), inset 0 -1px 0 rgba(0,0,0,.6), 0 1px 0 rgba(0,0,0,.7), 0 4px 14px rgba(0,0,0,.4);
+}
+.plaque {
+  font-family: "Fraunces", Georgia, serif; font-size: .95rem; font-weight: 600; letter-spacing: .04em;
+  color: #cdd2d9; text-shadow: 0 1px 0 rgba(0,0,0,.7);
+  border: 0; border-radius: 3px; padding: .55rem 1.2rem; cursor: pointer;
+  background: repeating-linear-gradient(180deg, rgba(255,255,255,.04) 0 1px, rgba(0,0,0,.05) 1px 2px), linear-gradient(180deg, #3b424b, #272c33 60%, #1f2328);
+  box-shadow: inset 0 1px 0 rgba(170,196,224,.28), inset 0 -1px 0 rgba(0,0,0,.6), 0 1px 0 rgba(0,0,0,.7), 0 2px 5px rgba(0,0,0,.35);
+  transition: color .15s, box-shadow .2s, transform .2s;
+}
+.plaque:hover { color: #fff; background: repeating-linear-gradient(180deg, rgba(255,255,255,.05) 0 1px, rgba(0,0,0,.05) 1px 2px), linear-gradient(180deg, #4a525c, #323840 60%, #292e35); }
+.plaque:active { transform: translateY(1px); }
+.plaque[aria-pressed="true"] {
+  color: #0f1216; text-shadow: 0 1px 0 rgba(255,255,255,.38);
+  background: linear-gradient(100deg, transparent 15%, rgba(255,255,255,.22) 45%, transparent 75%), repeating-linear-gradient(180deg, rgba(255,255,255,.09) 0 1px, rgba(0,0,0,.06) 1px 2px), linear-gradient(180deg, #b5bbc3, #8f959d 55%, #7b8189);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.6), inset 0 -1px 0 rgba(0,0,0,.45), 0 1px 0 rgba(0,0,0,.7), 0 0 .9rem rgba(122,31,46,.55);
+}
+@media (prefers-reduced-motion: reduce) { .plaque { transition: none; } .plaque:active { transform: none; } }
 .coeurs strong { font-size: 1.2rem; }
 .rangee { display: flex; gap: 6px; flex-wrap: wrap; }
 .coeur { width: 34px; height: 34px; image-rendering: pixelated; }
 .coeur.vide { opacity: .18; filter: grayscale(1); }
 .seances { display: flex; gap: 8px; margin-bottom: 20px; flex-wrap: wrap; }
-.seances button { font: inherit; padding: 8px 18px; border-radius: 999px; border: 1px solid var(--trait); background: var(--carte); color: var(--texte); cursor: pointer; }
-.seances button[aria-pressed="true"] { background: var(--accent); color: #1a0d10; border-color: var(--accent); }
-.exo { background: var(--carte); border: 1px solid var(--trait); border-radius: 12px; padding: 18px 16px; margin-bottom: 28px; }
+.exo { padding: 18px 16px; margin-bottom: 28px; }
 .exo h2 { margin: 0 0 12px; font-size: 1.35rem; font-weight: 600; display: flex; align-items: center; gap: 10px; }
 .exo h2 .coeur { width: 26px; height: 26px; }
 .photos { display: grid; gap: 12px; }
-.photos img { width: 100%; height: auto; display: block; border-radius: 8px; background: #2a2428; }
+.photos img { width: 100%; height: auto; display: block; border-radius: 2px; background: #2a2428; box-shadow: 0 0 0 1px rgba(0,0,0,.6); }
 .actions { display: flex; gap: 10px; flex-wrap: wrap; margin: 14px 0 0; }
-.actions button { font: inherit; padding: 9px 16px; border-radius: 8px; border: 1px solid var(--trait); background: #262027; color: var(--texte); cursor: pointer; }
-.actions button.bon { border-color: var(--rouge); }
-.actions button.bon[aria-pressed="true"] { background: var(--rouge); color: #fff; }
 button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .bloc { margin-top: 16px; }
 .bloc h3 { margin: 0 0 10px; font-size: 1.05rem; color: var(--accent); font-weight: 600; }
@@ -50,7 +67,7 @@ button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
   </div>
 
   <div class="seances" role="group" aria-label="Séances">
-    <button type="button" data-seance="samedi" aria-pressed="true">Samedi</button>
+    <button type="button" class="plaque" data-seance="samedi" aria-pressed="true">Samedi</button>
   </div>
 
   <section data-seance-contenu="samedi">
@@ -137,7 +154,7 @@ function afficherCoeurs() {
 
 function bouton(texte, classe) {
   const b = document.createElement("button");
-  b.type = "button"; b.textContent = texte; if (classe) b.className = classe;
+  b.type = "button"; b.textContent = texte; b.className = "plaque" + (classe ? " " + classe : "");
   return b;
 }
 
