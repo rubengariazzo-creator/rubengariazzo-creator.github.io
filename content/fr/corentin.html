@@ -18,7 +18,7 @@ h1 { font-size: 2rem; margin: 0 0 8px; font-weight: 600; text-align: center; }
 .sous { color: var(--doux); margin: 0 0 24px; text-align: center; }
 .coeurs { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; padding: 14px 16px; margin-bottom: 24px; }
 /* Same plates as the main site: dark gunmetal when idle, brushed steel when lit. */
-.coeurs, .exo {
+.coeurs, .exo, .affiche > div {
   border-radius: 3px;
   background: repeating-linear-gradient(180deg, rgba(255,255,255,.025) 0 1px, rgba(0,0,0,.05) 1px 2px), linear-gradient(180deg, #23282f, #1a1e23 60%, #16191d);
   box-shadow: inset 0 1px 0 rgba(170,196,224,.22), inset 0 -1px 0 rgba(0,0,0,.6), 0 1px 0 rgba(0,0,0,.7), 0 4px 14px rgba(0,0,0,.4);
@@ -67,6 +67,12 @@ h1 { font-size: 2rem; margin: 0 0 8px; font-weight: 600; text-align: center; }
 button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .bloc { margin-top: 16px; }
 .bloc h3 { margin: 0 0 10px; font-size: 1.05rem; color: var(--accent); font-weight: 600; }
+.dimanche { text-align: center; margin: 8px 0 0; }
+.dimanche p { color: var(--doux); margin: 0 0 12px; font-variant-numeric: tabular-nums; }
+.affiche { position: fixed; inset: 0; z-index: 40; display: grid; place-items: center; padding: 16px; background: rgba(10,12,15,.85); }
+.affiche > div { max-width: 30rem; padding: 22px 18px; text-align: center; }
+.affiche p { margin: 0 0 18px; font-size: 1.2rem; font-weight: 600; color: var(--accent); }
+.affiche .actions { justify-content: center; margin: 0; }
 [hidden] { display: none !important; }
 </style>
 </head>
@@ -82,6 +88,7 @@ button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 
   <div class="seances" role="group" aria-label="Séances">
     <button type="button" class="plaque" data-seance="samedi" aria-pressed="true">Samedi</button>
+    <button type="button" class="plaque" data-seance="dimanche" aria-pressed="false" hidden>Dimanche</button>
   </div>
 
   <section data-seance-contenu="samedi">
@@ -123,6 +130,52 @@ button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
       <div class="actions"></div>
     </article>
   </section>
+
+  <section data-seance-contenu="dimanche" hidden>
+    <article class="exo" data-exo="dimanche-1">
+      <h2>Exercice 1</h2>
+      <div class="photos"><a href="/assets/img/corentin/dimanche-ex1-enonce.webp"><img loading="lazy" src="/assets/img/corentin/dimanche-ex1-enonce.webp" width="1100" height="1467" alt="Énoncé de l'exercice 1"></a></div>
+      <div class="bloc" data-bloc="indices" hidden>
+        <h3>Indices</h3>
+        <div class="photos">
+          <a href="/assets/img/corentin/dimanche-ex1-indices.webp"><img loading="lazy" src="/assets/img/corentin/dimanche-ex1-indices.webp" width="1100" height="1467" alt="Indices de l'exercice 1"></a>
+        </div>
+      </div>
+      <div class="bloc" data-bloc="correction" hidden>
+        <h3>Correction</h3>
+        <div class="photos">
+          <a href="/assets/img/corentin/dimanche-ex1-correction-1.webp"><img loading="lazy" src="/assets/img/corentin/dimanche-ex1-correction-1.webp" width="1100" height="1467" alt="Correction de l'exercice 1, page 1"></a>
+          <a href="/assets/img/corentin/dimanche-ex1-correction-2.webp"><img loading="lazy" src="/assets/img/corentin/dimanche-ex1-correction-2.webp" width="1100" height="1467" alt="Correction de l'exercice 1, page 2"></a>
+        </div>
+      </div>
+      <div class="actions"></div>
+    </article>
+
+    <article class="exo" data-exo="dimanche-2">
+      <h2>Exercice 2</h2>
+      <div class="photos"><a href="/assets/img/corentin/dimanche-ex2-enonce.webp"><img loading="lazy" src="/assets/img/corentin/dimanche-ex2-enonce.webp" width="1100" height="1467" alt="Énoncé de l'exercice 2"></a></div>
+      <div class="bloc" data-bloc="indices" hidden>
+        <h3>Indices</h3>
+        <div class="photos">
+          <a href="/assets/img/corentin/dimanche-ex2-indices-1.webp"><img loading="lazy" src="/assets/img/corentin/dimanche-ex2-indices-1.webp" width="1100" height="1467" alt="Indices de l'exercice 2, page 1"></a>
+          <a href="/assets/img/corentin/dimanche-ex2-indices-2.webp"><img loading="lazy" src="/assets/img/corentin/dimanche-ex2-indices-2.webp" width="1100" height="1467" alt="Indices de l'exercice 2, page 2"></a>
+        </div>
+      </div>
+      <div class="bloc" data-bloc="correction" hidden>
+        <h3>Correction</h3>
+        <div class="photos">
+          <a href="/assets/img/corentin/dimanche-ex2-correction-1.webp"><img loading="lazy" src="/assets/img/corentin/dimanche-ex2-correction-1.webp" width="1100" height="1467" alt="Correction de l'exercice 2, page 1"></a>
+          <a href="/assets/img/corentin/dimanche-ex2-correction-2.webp"><img loading="lazy" src="/assets/img/corentin/dimanche-ex2-correction-2.webp" width="1100" height="1467" alt="Correction de l'exercice 2, page 2"></a>
+        </div>
+      </div>
+      <div class="actions"></div>
+    </article>
+  </section>
+
+  <div class="dimanche" id="attente">
+    <p id="compte" aria-live="off"></p>
+    <button type="button" class="plaque" id="voir-dimanche">Exercices Dimanche</button>
+  </div>
 </main>
 
 <script>
@@ -217,10 +270,53 @@ exos.forEach(exo => {
   majBon();
 });
 
-document.querySelectorAll("[data-seance]").forEach(b => b.addEventListener("click", () => {
-  document.querySelectorAll("[data-seance]").forEach(x => x.setAttribute("aria-pressed", x === b));
-  document.querySelectorAll("[data-seance-contenu]").forEach(s => s.hidden = s.dataset.seanceContenu !== b.dataset.seance);
-}));
+function choisir(seance) {
+  document.querySelectorAll("[data-seance]").forEach(x => x.setAttribute("aria-pressed", x.dataset.seance === seance));
+  document.querySelectorAll("[data-seance-contenu]").forEach(s => s.hidden = s.dataset.seanceContenu !== seance);
+}
+document.querySelectorAll("[data-seance]").forEach(b => b.addEventListener("click", () => choisir(b.dataset.seance)));
+
+// Sunday 29 November 2026, midnight in Paris (UTC+1 in winter).
+const MINUIT = Date.parse("2026-11-28T23:00:00Z");
+const CLE_BOLT = "corentin-dimanche-bolt";
+const attente = document.getElementById("attente");
+function debloquer() {
+  if (attente.hidden) return;
+  attente.hidden = true;
+  document.querySelector('[data-seance="dimanche"]').hidden = false;
+  choisir("dimanche");
+}
+function compter() {
+  const reste = MINUIT - Date.now();
+  if (reste <= 0) { clearInterval(minuteur); debloquer(); return; }
+  const s = Math.floor(reste / 1000), h = Math.floor(s / 3600), m = Math.floor(s / 60) % 60;
+  document.getElementById("compte").textContent = `Les exos de Dimanche arrivent dans ${h} h ${String(m).padStart(2, "0")} min ${String(s % 60).padStart(2, "0")} s`;
+}
+let bolt = false;
+try { bolt = localStorage.getItem(CLE_BOLT) === "1"; } catch (e) {}
+const minuteur = setInterval(compter, 1000);
+compter();
+if (bolt) debloquer();
+
+document.getElementById("voir-dimanche").addEventListener("click", () => {
+  const affiche = document.createElement("div");
+  affiche.className = "affiche";
+  affiche.innerHTML = `<div role="dialog" aria-modal="true" aria-labelledby="affiche-texte"><p id="affiche-texte">T'es sûr ?? t'auras pas de nouveaux exos demain si tu fais ça tout de suite !! 😮</p><div class="actions"></div></div>`;
+  const rester = bouton("Je reste sur Samedi");
+  const usain = bouton("Je suis Usain Bolt donc j'ai besoin de faire les exos aujourd'hui");
+  const fermer = () => { document.removeEventListener("keydown", echap); affiche.remove(); document.getElementById("voir-dimanche").focus(); };
+  const echap = e => { if (e.key === "Escape") fermer(); };
+  rester.addEventListener("click", fermer);
+  usain.addEventListener("click", () => {
+    try { localStorage.setItem(CLE_BOLT, "1"); } catch (e) {}
+    fermer(); debloquer(); window.scrollTo({ top: 0 });
+  });
+  affiche.addEventListener("click", e => { if (e.target === affiche) fermer(); });
+  document.addEventListener("keydown", echap);
+  affiche.querySelector(".actions").append(rester, usain);
+  document.body.appendChild(affiche);
+  rester.focus();
+});
 
 afficherCoeurs();
 </script>
