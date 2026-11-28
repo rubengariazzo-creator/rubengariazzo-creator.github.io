@@ -179,27 +179,30 @@ button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 </main>
 
 <script>
-// Pixel-art heart (11x10) with a happy face. R = red, H = highlight, F = face.
+// Ruben's own pixel-art heart (17x14). R = red, W = highlight, K = face.
 const PIXELS = [
-  "..RR...RR..",
-  ".RHRR.RRRR.",
-  "RHRRRRRRRRR",
-  "RRRFRRRFRRR",
-  "RRRFRRRFRRR",
-  "RRRRRRRRRRR",
-  ".RFRRRRRFR.",
-  "..RFFFFFR..",
-  "...RRRRR...",
-  "....RRR....",
-  ".....R.....",
+  "..RRRRR...RRRRR..",
+  ".RRRRRRR.RRRRRRR.",
+  "RRWWRRRRRRRRRRRRR",
+  "RRWRRKKRRRKKRRRRR",
+  "RRRRRKKRRRKKRRRRR",
+  ".RRRRRKRRRKRRRRR.",
+  ".RRRRRRRRRRRRRRR.",
+  "..RRRKRRRRRKRRR..",
+  "...RRRKKKKKRRR...",
+  "....RRRRRRRRR....",
+  ".....RRRRRRR.....",
+  "......RRRRR......",
+  ".......RRR.......",
+  "........R........",
 ];
-const COULEURS = { R: "#c8364a", H: "#f2a3ad", F: "#2a0c12" };
+const COULEURS = { R: "#f4433a", W: "#ffffff", K: "#000000" };
 function coeurSVG(vide) {
   let r = "";
   PIXELS.forEach((ligne, y) => [...ligne].forEach((c, x) => {
     if (COULEURS[c]) r += `<rect x="${x}" y="${y}" width="1.02" height="1.02" fill="${COULEURS[c]}"/>`;
   }));
-  return `<svg class="coeur${vide ? " vide" : ""}" viewBox="0 0 11 11" shape-rendering="crispEdges" aria-hidden="true">${r}</svg>`;
+  return `<svg class="coeur${vide ? " vide" : ""}" viewBox="0 0 17 14" shape-rendering="crispEdges" aria-hidden="true">${r}</svg>`;
 }
 
 const CLE = "corentin-coeurs";
