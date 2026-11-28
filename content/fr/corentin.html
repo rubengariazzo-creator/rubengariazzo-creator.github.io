@@ -1,0 +1,173 @@
+---
+eleventyExcludeFromCollections: true
+---
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Corentin : entraînement de khôlle</title>
+<style>
+@font-face { font-family: "Fraunces"; font-display: swap; src: url("/assets/fonts/fraunces-latin.woff2") format("woff2"); }
+:root { --fond: #121014; --carte: #1c181d; --trait: #3a2a30; --texte: #ece6e1; --doux: #a89c97; --accent: #db929d; --rouge: #c8364a; }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--fond); color: var(--texte); font: 17px/1.5 "Fraunces", Georgia, serif; }
+main { max-width: 760px; margin: 0 auto; padding: 32px 16px 64px; }
+h1 { font-size: 2rem; margin: 0 0 4px; font-weight: 600; }
+.sous { color: var(--doux); margin: 0 0 24px; }
+.coeurs { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; padding: 14px 16px; background: var(--carte); border: 1px solid var(--trait); border-radius: 10px; margin-bottom: 24px; }
+.coeurs strong { font-size: 1.2rem; }
+.rangee { display: flex; gap: 6px; flex-wrap: wrap; }
+.coeur { width: 34px; height: 34px; image-rendering: pixelated; }
+.coeur.vide { opacity: .18; filter: grayscale(1); }
+.seances { display: flex; gap: 8px; margin-bottom: 20px; flex-wrap: wrap; }
+.seances button { font: inherit; padding: 8px 18px; border-radius: 999px; border: 1px solid var(--trait); background: var(--carte); color: var(--texte); cursor: pointer; }
+.seances button[aria-pressed="true"] { background: var(--accent); color: #1a0d10; border-color: var(--accent); }
+.exo { background: var(--carte); border: 1px solid var(--trait); border-radius: 12px; padding: 18px 16px; margin-bottom: 28px; }
+.exo h2 { margin: 0 0 12px; font-size: 1.35rem; font-weight: 600; display: flex; align-items: center; gap: 10px; }
+.exo h2 .coeur { width: 26px; height: 26px; }
+.photos { display: grid; gap: 12px; }
+.photos img { width: 100%; height: auto; display: block; border-radius: 8px; background: #2a2428; }
+.actions { display: flex; gap: 10px; flex-wrap: wrap; margin: 14px 0 0; }
+.actions button { font: inherit; padding: 9px 16px; border-radius: 8px; border: 1px solid var(--trait); background: #262027; color: var(--texte); cursor: pointer; }
+.actions button.bon { border-color: var(--rouge); }
+.actions button.bon[aria-pressed="true"] { background: var(--rouge); color: #fff; }
+button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.bloc { margin-top: 16px; }
+.bloc h3 { margin: 0 0 10px; font-size: 1.05rem; color: var(--accent); font-weight: 600; }
+[hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Corentin</h1>
+  <p class="sous">Entraînement de khôlle. Cherche d'abord seul, puis les indices si tu bloques, et la correction à la fin.</p>
+
+  <div class="coeurs">
+    <strong id="total">0 cœur</strong>
+    <div class="rangee" id="rangee"></div>
+  </div>
+
+  <div class="seances" role="group" aria-label="Séances">
+    <button type="button" data-seance="samedi" aria-pressed="true">Samedi</button>
+  </div>
+
+  <section data-seance-contenu="samedi">
+    <article class="exo" data-exo="samedi-1">
+      <h2>Exercice 1</h2>
+      <div class="photos"><a href="/assets/img/corentin/samedi-ex1-enonce.webp"><img src="/assets/img/corentin/samedi-ex1-enonce.webp" width="1100" height="1467" alt="Énoncé de l'exercice 1"></a></div>
+      <div class="bloc" data-bloc="indices" hidden>
+        <h3>Indices</h3>
+        <div class="photos"><a href="/assets/img/corentin/samedi-ex1-indices.webp"><img loading="lazy" src="/assets/img/corentin/samedi-ex1-indices.webp" width="1100" height="1467" alt="Indices de l'exercice 1"></a></div>
+      </div>
+      <div class="bloc" data-bloc="correction" hidden>
+        <h3>Correction</h3>
+        <div class="photos"><a href="/assets/img/corentin/samedi-ex1-correction.webp"><img loading="lazy" src="/assets/img/corentin/samedi-ex1-correction.webp" width="1100" height="1467" alt="Correction de l'exercice 1"></a></div>
+      </div>
+      <div class="actions"></div>
+    </article>
+
+    <article class="exo" data-exo="samedi-2">
+      <h2>Exercice 2</h2>
+      <div class="photos"><a href="/assets/img/corentin/samedi-ex2-enonce.webp"><img src="/assets/img/corentin/samedi-ex2-enonce.webp" width="1100" height="1467" alt="Énoncé de l'exercice 2"></a></div>
+      <div class="bloc" data-bloc="indices" hidden>
+        <h3>Indices</h3>
+        <div class="photos">
+          <a href="/assets/img/corentin/samedi-ex2-indices-1.webp"><img loading="lazy" src="/assets/img/corentin/samedi-ex2-indices-1.webp" width="1100" height="1467" alt="Indices de l'exercice 2, page 1"></a>
+          <a href="/assets/img/corentin/samedi-ex2-indices-2.webp"><img loading="lazy" src="/assets/img/corentin/samedi-ex2-indices-2.webp" width="1100" height="1467" alt="Indices de l'exercice 2, page 2"></a>
+        </div>
+      </div>
+      <div class="bloc" data-bloc="correction" hidden>
+        <h3>Correction</h3>
+        <div class="photos">
+          <a href="/assets/img/corentin/samedi-ex2-correction-1.webp"><img loading="lazy" src="/assets/img/corentin/samedi-ex2-correction-1.webp" width="1100" height="1467" alt="Correction de l'exercice 2, page 1"></a>
+          <a href="/assets/img/corentin/samedi-ex2-correction-2.webp"><img loading="lazy" src="/assets/img/corentin/samedi-ex2-correction-2.webp" width="1100" height="1467" alt="Correction de l'exercice 2, page 2"></a>
+          <a href="/assets/img/corentin/samedi-ex2-correction-3.webp"><img loading="lazy" src="/assets/img/corentin/samedi-ex2-correction-3.webp" width="1100" height="1467" alt="Correction de l'exercice 2, page 3"></a>
+          <a href="/assets/img/corentin/samedi-ex2-correction-4.webp"><img loading="lazy" src="/assets/img/corentin/samedi-ex2-correction-4.webp" width="1100" height="1467" alt="Correction de l'exercice 2, page 4"></a>
+          <a href="/assets/img/corentin/samedi-ex2-correction-5.webp"><img loading="lazy" src="/assets/img/corentin/samedi-ex2-correction-5.webp" width="1100" height="1467" alt="Correction de l'exercice 2, page 5"></a>
+          <a href="/assets/img/corentin/samedi-ex2-correction-6.webp"><img loading="lazy" src="/assets/img/corentin/samedi-ex2-correction-6.webp" width="1100" height="1467" alt="Correction de l'exercice 2, page 6"></a>
+        </div>
+      </div>
+      <div class="actions"></div>
+    </article>
+  </section>
+</main>
+
+<script>
+// Pixel-art heart (11x10) with a happy face. R = red, H = highlight, F = face.
+const PIXELS = [
+  "..RR...RR..",
+  ".RHRR.RRRR.",
+  "RHRRRRRRRRR",
+  "RRRFRRRFRRR",
+  "RRRFRRRFRRR",
+  "RRRRRRRRRRR",
+  ".RFRRRRRFR.",
+  "..RFFFFFR..",
+  "...RRRRR...",
+  "....RRR....",
+  ".....R.....",
+];
+const COULEURS = { R: "#c8364a", H: "#f2a3ad", F: "#2a0c12" };
+function coeurSVG(vide) {
+  let r = "";
+  PIXELS.forEach((ligne, y) => [...ligne].forEach((c, x) => {
+    if (COULEURS[c]) r += `<rect x="${x}" y="${y}" width="1.02" height="1.02" fill="${COULEURS[c]}"/>`;
+  }));
+  return `<svg class="coeur${vide ? " vide" : ""}" viewBox="0 0 11 11" shape-rendering="crispEdges" aria-hidden="true">${r}</svg>`;
+}
+
+const CLE = "corentin-coeurs";
+let gagnes = new Set();
+try { gagnes = new Set(JSON.parse(localStorage.getItem(CLE) || "[]")); } catch (e) {}
+function sauver() { try { localStorage.setItem(CLE, JSON.stringify([...gagnes])); } catch (e) {} }
+
+const exos = [...document.querySelectorAll(".exo")];
+function afficherCoeurs() {
+  const n = gagnes.size;
+  document.getElementById("total").textContent = `${n} cœur${n > 1 ? "s" : ""}`;
+  document.getElementById("rangee").innerHTML = exos.map(e => coeurSVG(!gagnes.has(e.dataset.exo))).join("");
+  exos.forEach(e => {
+    const h2 = e.querySelector("h2");
+    h2.querySelector(".coeur")?.remove();
+    if (gagnes.has(e.dataset.exo)) h2.insertAdjacentHTML("beforeend", coeurSVG(false));
+  });
+}
+
+function bouton(texte, classe) {
+  const b = document.createElement("button");
+  b.type = "button"; b.textContent = texte; if (classe) b.className = classe;
+  return b;
+}
+
+exos.forEach(exo => {
+  const id = exo.dataset.exo;
+  const actions = exo.querySelector(".actions");
+  const indices = exo.querySelector('[data-bloc="indices"]');
+  const correction = exo.querySelector('[data-bloc="correction"]');
+  const bIndices = bouton("Indices");
+  const bCorrection = bouton("Correction");
+  const bBon = bouton("", "bon");
+  bCorrection.hidden = true;
+  const majBon = () => {
+    const ok = gagnes.has(id);
+    bBon.setAttribute("aria-pressed", ok);
+    bBon.textContent = ok ? "J'ai bon : 1 cœur gagné" : "J'ai bon, je gagne 1 cœur";
+  };
+  bIndices.addEventListener("click", () => { indices.hidden = false; bIndices.hidden = true; bCorrection.hidden = false; });
+  bCorrection.addEventListener("click", () => { correction.hidden = false; bCorrection.hidden = true; });
+  bBon.addEventListener("click", () => { gagnes.has(id) ? gagnes.delete(id) : gagnes.add(id); sauver(); majBon(); afficherCoeurs(); });
+  actions.append(bIndices, bCorrection, bBon);
+  majBon();
+});
+
+document.querySelectorAll("[data-seance]").forEach(b => b.addEventListener("click", () => {
+  document.querySelectorAll("[data-seance]").forEach(x => x.setAttribute("aria-pressed", x === b));
+  document.querySelectorAll("[data-seance-contenu]").forEach(s => s.hidden = s.dataset.seanceContenu !== b.dataset.seance);
+}));
+
+afficherCoeurs();
+</script>
+</body>
+</html>
