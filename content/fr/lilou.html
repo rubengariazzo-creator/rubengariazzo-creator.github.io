@@ -1,0 +1,117 @@
+---
+eleventyExcludeFromCollections: true
+---
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Lilou : tes dessins dans Dreamscape</title>
+<style>
+@font-face { font-family: "Fraunces"; font-display: swap; src: url("/assets/fonts/fraunces-latin.woff2") format("woff2"); }
+:root { --fond: #121014; --texte: #ece6e1; --doux: #a89c97; --accent: #db929d; }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--fond); color: var(--texte); font: 17px/1.55 "Fraunces", Georgia, serif; }
+main { max-width: 860px; margin: 0 auto; padding: 32px 16px 64px; }
+/* Same gunmetal plates as the main site. */
+section {
+  padding: 18px 16px; margin-bottom: 28px; border-radius: 3px;
+  background: repeating-linear-gradient(180deg, rgba(255,255,255,.025) 0 1px, rgba(0,0,0,.05) 1px 2px), linear-gradient(180deg, #23282f, #1a1e23 60%, #16191d);
+  box-shadow: inset 0 1px 0 rgba(170,196,224,.22), inset 0 -1px 0 rgba(0,0,0,.6), 0 1px 0 rgba(0,0,0,.7), 0 4px 14px rgba(0,0,0,.4);
+}
+h2 { margin: 0 0 8px; font-size: 1.35rem; font-weight: 600; }
+h3 { margin: 0 0 8px; font-size: 1.02rem; font-weight: 600; color: var(--accent); }
+h3 span { color: var(--doux); font-weight: 400; }
+section > p { margin: 0 0 14px; color: #d6cec9; }
+.paire { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; align-items: center; }
+.paire img { display: block; width: 100%; height: auto; max-width: 100%; margin: 0 auto; border-radius: 2px; box-shadow: 0 0 0 1px rgba(0,0,0,.6); }
+.paire .large { grid-column: 1 / -1; }
+.paire img[width="256"] { width: auto; max-width: min(100%, 256px); }
+.paire img.nom { width: auto; max-height: 360px; }
+.planche img { display: block; width: 100%; height: auto; border-radius: 2px; }
+.peuples { display: grid; gap: 22px; }
+.credit { margin: 40px 0 0; text-align: center; color: var(--doux); }
+@media (max-width: 520px) { .paire img[width="256"] { max-width: 100%; width: 100%; } }
+</style>
+</head>
+<body>
+<main>
+  <section class="planche">
+    <h2>La planche de départ</h2>
+    <img src="/assets/img/lilou/00-planche-originale.webp" width="1200" height="1166" alt="Planche de dessins de Lilou du 19 novembre 2026">
+  </section>
+
+  <section>
+    <h2>Le logo</h2>
+    <p>Ton logo Dreamscape est devenu l'icône du jeu, sur le téléphone et sur le Play Store. J'ai gardé tes formes et je les ai mises en couleurs.</p>
+    <div class="paire"><img loading="lazy" src="/assets/img/lilou/01-logo-dessin.webp" width="1200" height="1152" alt="Dessin du logo Dreamscape"><img loading="lazy" src="/assets/img/lilou/01-logo-final.webp" width="1200" height="1172" alt="Icône du jeu Dreamscape"></div>
+  </section>
+
+  <section>
+    <h2>Le sceau de Sealmaw</h2>
+    <p>Le phoque couronné dans sa couronne de lauriers est devenu le cachet de cire qui scelle les portes des 15 royaumes. Sealmaw le tamponne lui-même dans les cinématiques, et il est aussi gravé sur sa médaille et sur son tampon.</p>
+    <div class="paire"><img loading="lazy" src="/assets/img/lilou/02-sceau-sealmaw-dessin.webp" width="1024" height="1024" alt="Dessin du sceau de Sealmaw"><img loading="lazy" src="/assets/img/lilou/02-sceau-sealmaw-final.webp" width="256" height="256" alt="Cachet de cire de Sealmaw dans le jeu"></div>
+  </section>
+
+  <section>
+    <h2>Sealmaw sur son trône</h2>
+    <p>Ton Sealmaw assis sur son trône est devenu son modèle 3D installé sur le trône (à droite) et l'illustration qui ouvre le combat final (en dessous).</p>
+    <div class="paire"><img loading="lazy" src="/assets/img/lilou/03-trone-dessin.webp" width="1200" height="1164" alt="Dessin de Sealmaw sur son trône"><img loading="lazy" src="/assets/img/lilou/03-trone-final-3d.webp" width="1200" height="1092" alt="Modèle 3D de Sealmaw sur son trône"><div class="large"><img loading="lazy" src="/assets/img/lilou/03-trone-final-illustration.webp" width="1200" height="540" alt="Illustration du combat final contre Sealmaw"></div></div>
+  </section>
+
+  <section>
+    <h2>Le nom « Sealmaw »</h2>
+    <p>Le nom écrit de ta main est celui qui s'affiche au face-à-face du combat final.</p>
+    <div class="paire"><img class="nom" loading="lazy" src="/assets/img/lilou/04-nom-dessin.webp" width="385" height="1004" alt="Le nom Sealmaw écrit à la main"><img loading="lazy" src="/assets/img/lilou/04-nom-final.webp" width="623" height="238" alt="Le nom Sealmaw affiché dans le jeu"></div>
+  </section>
+
+  <section>
+    <h2>Le badge au grand S</h2>
+    <p>Le badge est devenu le cachet de Sealmaw qu'on voit quand le jeu présente les combats contre ses alliés.</p>
+    <div class="paire"><img loading="lazy" src="/assets/img/lilou/05-badge-dessin.webp" width="1024" height="1024" alt="Dessin du badge au grand S"><img loading="lazy" src="/assets/img/lilou/05-badge-final.webp" width="256" height="256" alt="Cachet de Sealmaw dans la présentation des combats"></div>
+  </section>
+
+  <section>
+    <h2>Les sceaux des 8 peuples</h2>
+    <p>Chacun de tes sceaux est devenu le cachet de cire d'un peuple. On le voit au moment de choisir son royaume, sur l'écu du peuple et au bout des bannières de points de vie.</p>
+    <div class="peuples">
+      <div class="peuple">
+        <h3>Les nomades <span>(les cavaliers des steppes)</span></h3>
+        <div class="paire"><img loading="lazy" src="/assets/img/lilou/06-sceau-1-nomade-dessin.webp" width="980" height="1024" alt="Dessin du sceau des nomades"><img loading="lazy" src="/assets/img/lilou/06-sceau-1-nomade-final.webp" width="256" height="256" alt="Cachet de cire des nomades dans le jeu"></div>
+      </div>
+      <div class="peuple">
+        <h3>Les universitaires <span>(la citadelle des sages)</span></h3>
+        <div class="paire"><img loading="lazy" src="/assets/img/lilou/06-sceau-2-universitaire-dessin.webp" width="1024" height="1024" alt="Dessin du sceau des universitaires"><img loading="lazy" src="/assets/img/lilou/06-sceau-2-universitaire-final.webp" width="256" height="256" alt="Cachet de cire des universitaires dans le jeu"></div>
+      </div>
+      <div class="peuple">
+        <h3>Les naturels <span>(le bois des druides)</span></h3>
+        <div class="paire"><img loading="lazy" src="/assets/img/lilou/06-sceau-3-naturel-dessin.webp" width="1024" height="1024" alt="Dessin du sceau des naturels"><img loading="lazy" src="/assets/img/lilou/06-sceau-3-naturel-final.webp" width="256" height="256" alt="Cachet de cire des naturels dans le jeu"></div>
+      </div>
+      <div class="peuple">
+        <h3>Les marchands <span>(le comptoir du Levant)</span></h3>
+        <div class="paire"><img loading="lazy" src="/assets/img/lilou/06-sceau-4-marchand-dessin.webp" width="1024" height="1024" alt="Dessin du sceau des marchands"><img loading="lazy" src="/assets/img/lilou/06-sceau-4-marchand-final.webp" width="256" height="256" alt="Cachet de cire des marchands dans le jeu"></div>
+      </div>
+      <div class="peuple">
+        <h3>Les ouvriers <span>(les forges des montagnes)</span></h3>
+        <div class="paire"><img loading="lazy" src="/assets/img/lilou/06-sceau-5-ouvrier-dessin.webp" width="1024" height="1024" alt="Dessin du sceau des ouvriers"><img loading="lazy" src="/assets/img/lilou/06-sceau-5-ouvrier-final.webp" width="256" height="256" alt="Cachet de cire des ouvriers dans le jeu"></div>
+      </div>
+      <div class="peuple">
+        <h3>Les scientifiques <span>(les astronomes de l'Éther)</span></h3>
+        <div class="paire"><img loading="lazy" src="/assets/img/lilou/06-sceau-6-scientifique-dessin.webp" width="1024" height="1024" alt="Dessin du sceau des scientifiques"><img loading="lazy" src="/assets/img/lilou/06-sceau-6-scientifique-final.webp" width="256" height="256" alt="Cachet de cire des scientifiques dans le jeu"></div>
+      </div>
+      <div class="peuple">
+        <h3>Les littéraires <span>(la cité des conteurs)</span></h3>
+        <div class="paire"><img loading="lazy" src="/assets/img/lilou/06-sceau-7-litteraire-dessin.webp" width="992" height="1024" alt="Dessin du sceau des litteraires"><img loading="lazy" src="/assets/img/lilou/06-sceau-7-litteraire-final.webp" width="256" height="256" alt="Cachet de cire des litteraires dans le jeu"></div>
+      </div>
+      <div class="peuple">
+        <h3>Les mystiques <span>(les arcanes suspendus)</span></h3>
+        <div class="paire"><img loading="lazy" src="/assets/img/lilou/06-sceau-8-mystique-dessin.webp" width="1024" height="1024" alt="Dessin du sceau des mystiques"><img loading="lazy" src="/assets/img/lilou/06-sceau-8-mystique-final.webp" width="256" height="256" alt="Cachet de cire des mystiques dans le jeu"></div>
+      </div>
+    </div>
+  </section>
+
+  <p class="credit">Dessins : Lilou Bain</p>
+</main>
+</body>
+</html>
