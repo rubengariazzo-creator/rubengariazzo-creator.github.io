@@ -9,6 +9,8 @@ eleventyExcludeFromCollections: true
 <meta name="robots" content="noindex, nofollow">
 <title>Lilou : tes dessins dans Dreamscape</title>
 <style>
+/* Ruben's own Dreamscape font, subset to the seal titles only. */
+@font-face { font-family: "Dreamfont"; font-display: swap; src: url("/assets/fonts/dreamfont-lilou.woff2") format("woff2"); }
 @font-face { font-family: "Fraunces"; font-display: swap; src: url("/assets/fonts/fraunces-latin.woff2") format("woff2"); }
 :root { --fond: #121014; --texte: #ece6e1; --doux: #a89c97; --accent: #db929d; }
 * { box-sizing: border-box; }
@@ -22,6 +24,8 @@ section {
 }
 h2 { margin: 0 0 8px; font-size: 1.35rem; font-weight: 600; }
 h3 { margin: 0 0 8px; font-size: 1.02rem; font-weight: 600; color: var(--accent); }
+.peuple h3 { font: 400 1.5rem/1.2 "Dreamfont", "Fraunces", Georgia, serif; }
+.peuple h3 span { font: 400 1rem/1.2 "Fraunces", Georgia, serif; }
 h3 span { color: var(--doux); font-weight: 400; }
 section > p { margin: 0 0 14px; color: #d6cec9; }
 .paire { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; align-items: center; }
