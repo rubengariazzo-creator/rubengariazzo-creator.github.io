@@ -19,17 +19,27 @@ main { max-width: 680px; margin: 0 auto; padding: 22px 16px 64px; }
 header { text-align: center; margin-bottom: 22px; }
 header img { width: 132px; height: auto; border-radius: 50%; box-shadow: 0 0 0 6px #fff, 0 6px 18px rgba(47,93,70,.35); }
 h1 { display: inline-block; margin: 14px 0 0; padding: .2em .7em; font-size: 1.6rem; color: var(--vert); background: #fff; transform: rotate(-1.5deg); box-shadow: 0 3px 10px rgba(0,0,0,.18); font-family: Georgia, "Times New Roman", serif; font-weight: 400; }
-/* Taped paper note. */
-.carte { position: relative; background: rgba(255,255,255,.96); padding: 22px 16px 16px; margin: 0 0 26px; box-shadow: 0 4px 14px rgba(35,54,43,.25); }
+/* Wooden board nailed at the four corners. */
+.carte { position: relative; padding: 24px 22px 20px; margin: 0 0 26px; color: #2b1d10; border-radius: 3px;
+  background:
+    repeating-linear-gradient(178deg, rgba(95,58,24,.10) 0 2px, transparent 2px 11px),
+    repeating-linear-gradient(181deg, rgba(255,236,200,.10) 0 1px, transparent 1px 27px),
+    radial-gradient(ellipse 30% 8% at 70% 40%, rgba(110,66,28,.18), transparent),
+    linear-gradient(180deg, #ddb57f, #cfa065 45%, #d8ad74);
+  box-shadow: inset 0 0 0 1px rgba(90,55,25,.35), inset 0 -3px 0 rgba(90,55,25,.25), 0 6px 16px rgba(35,30,20,.35); }
+.carte::before { content: ""; position: absolute; inset: 7px; pointer-events: none;
+  --clou: radial-gradient(circle, #f1f1ef 0 1px, #a3a3a0 2px, #5d5d5a 4px, rgba(40,25,10,.45) 5px, transparent 6px);
+  background: var(--clou) left top / 13px 13px no-repeat, var(--clou) right top / 13px 13px no-repeat,
+    var(--clou) left bottom / 13px 13px no-repeat, var(--clou) right bottom / 13px 13px no-repeat; }
 .carte:nth-of-type(odd) { transform: rotate(-.5deg); }
 .carte:nth-of-type(even) { transform: rotate(.4deg); }
-.carte::before { content: ""; position: absolute; top: -11px; left: 50%; width: 96px; height: 22px; margin-left: -48px; background: rgba(245,179,36,.55); transform: rotate(-3deg); box-shadow: 0 1px 2px rgba(0,0,0,.08); }
-h2 { margin: 0 0 12px; font-size: 1.15rem; color: var(--vert); text-transform: uppercase; letter-spacing: .03em; }
-details summary { cursor: pointer; font-weight: 700; color: var(--vert); }
+h2 { margin: 0 0 12px; font-size: 1.15rem; color: #24452f; text-transform: uppercase; letter-spacing: .03em; }
+details summary { cursor: pointer; font-weight: 700; color: #24452f; }
 details ul { margin: 10px 0 0; padding-left: 1.2em; }
 details li { margin-bottom: 4px; }
-input { font: inherit; padding: .5rem .2rem; border: 0; border-bottom: 2px solid #b8cfa3; border-radius: 0; width: 100%; background: transparent; color: var(--texte); }
-input:focus { outline: none; border-bottom-color: var(--bleu); }
+input { font: inherit; padding: .5rem .2rem; border: 0; border-bottom: 2px solid rgba(60,36,14,.45); border-radius: 0; width: 100%; background: transparent; color: var(--texte); }
+input:focus { outline: none; border-bottom-color: #24452f; }
+input::placeholder { color: rgba(43,29,16,.6); }
 .ligne { display: flex; gap: 14px; flex-wrap: wrap; align-items: flex-end; }
 .ligne > input { flex: 1 1 140px; }
 button { font: inherit; cursor: pointer; border: 0; color: inherit; background: none; }
@@ -45,7 +55,7 @@ button:focus-visible, input:focus-visible, summary:focus-visible { outline: 3px 
 .etiquette:nth-child(even) { transform: rotate(1deg); }
 .etiquette::before { content: ""; position: absolute; top: -6px; left: 50%; width: 34px; height: 12px; margin-left: -17px; background: rgba(111,159,196,.45); }
 .etiquette:hover:not(:disabled) { transform: rotate(0); }
-.erreur { color: #b3261e; margin: 8px 0 0; min-height: 1.2em; }
+.erreur { color: #8e1b14; font-weight: 700; margin: 8px 0 0; min-height: 1.2em; }
 /* Round badges, like the fruit and vegetable posts. */
 .lancers { display: flex; gap: 10px; margin: 4px 0 12px; }
 .case { width: 54px; height: 54px; border-radius: 50%; display: grid; place-items: center; font-size: 1.4rem; font-weight: 800; background: var(--creme); color: var(--vert); box-shadow: 0 0 0 3px #fff, 0 0 0 5px var(--vert-clair); }
@@ -56,19 +66,19 @@ button:focus-visible, input:focus-visible, summary:focus-visible { outline: 3px 
 .pave button:hover:not(:disabled) { transform: scale(1.08); }
 .pave button.max { box-shadow: 0 0 0 3px #fff, 0 0 0 5px var(--jaune), 0 4px 8px rgba(0,0,0,.18); }
 .total { font-size: 1.1rem; margin: 0 0 6px; }
-.total strong { font-size: 1.6rem; color: var(--vert); }
-.message { color: var(--vert-clair); font-weight: 700; min-height: 1.4em; margin: 0 0 12px; }
+.total strong { font-size: 1.6rem; color: #24452f; }
+.message { color: #24452f; font-weight: 700; min-height: 1.4em; margin: 0 0 12px; }
 table { width: 100%; border-collapse: collapse; }
-th, td { text-align: left; padding: 8px 6px; border-bottom: 1px dashed #d4e0c6; }
-th { font-size: .85rem; color: var(--vert-clair); }
+th, td { text-align: left; padding: 8px 6px; border-bottom: 1px dashed rgba(60,36,14,.35); }
+th { font-size: .85rem; color: #5b3d1e; }
 td.score, th.score { text-align: right; }
-td.score { font-weight: 800; color: var(--vert); }
-tr.choisi td { background: #fff4d6; }
+td.score { font-weight: 800; color: #24452f; }
+tr.choisi td { background: rgba(255,244,214,.55); }
 tr[data-id] { cursor: pointer; }
-.rang { width: 2em; color: #8aa07c; }
-.etat { font-size: .85rem; color: #8aa07c; }
+.rang { width: 2em; color: #5b3d1e; }
+.etat { font-size: .85rem; color: #5b3d1e; }
 .actions { display: flex; gap: 16px; flex-wrap: wrap; margin-top: 16px; align-items: center; }
-.petit { font-size: .9rem; color: #6c7f62; margin: 8px 0 0; }
+.petit { font-size: .9rem; color: #3d2914; margin: 8px 0 0; }
 @media (prefers-reduced-motion: reduce) { .feuille, .pave button { transition: none; } }
 [hidden] { display: none !important; }
 </style>
