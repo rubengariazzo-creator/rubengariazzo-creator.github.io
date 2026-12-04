@@ -20,26 +20,28 @@ header { text-align: center; margin-bottom: 22px; }
 header img { width: 132px; height: auto; border-radius: 50%; box-shadow: 0 0 0 6px #fff, 0 6px 18px rgba(47,93,70,.35); }
 h1 { display: inline-block; margin: 14px 0 0; padding: .2em .7em; font-size: 1.6rem; color: var(--vert); background: #fff; transform: rotate(-1.5deg); box-shadow: 0 3px 10px rgba(0,0,0,.18); font-family: Georgia, "Times New Roman", serif; font-weight: 400; }
 /* Wooden board nailed at the four corners. */
-.carte { position: relative; padding: 24px 22px 20px; margin: 0 0 26px; color: #2b1d10; border-radius: 3px;
+.carte { position: relative; padding: 24px 22px 20px; margin: 0 0 26px; color: #1b1209; border-radius: 2px;
   background:
-    repeating-linear-gradient(178deg, rgba(95,58,24,.10) 0 2px, transparent 2px 11px),
-    repeating-linear-gradient(181deg, rgba(255,236,200,.10) 0 1px, transparent 1px 27px),
-    radial-gradient(ellipse 30% 8% at 70% 40%, rgba(110,66,28,.18), transparent),
-    linear-gradient(180deg, #ddb57f, #cfa065 45%, #d8ad74);
-  box-shadow: inset 0 0 0 1px rgba(90,55,25,.35), inset 0 -3px 0 rgba(90,55,25,.25), 0 6px 16px rgba(35,30,20,.35); }
+    repeating-linear-gradient(180deg, transparent 0 46px, rgba(52,34,14,.55) 46px 48px),
+    repeating-linear-gradient(179deg, rgba(70,46,18,.16) 0 2px, transparent 2px 9px),
+    repeating-linear-gradient(181deg, rgba(214,182,128,.14) 0 1px, transparent 1px 23px),
+    radial-gradient(ellipse 26% 6% at 72% 30%, rgba(80,52,20,.25), transparent),
+    radial-gradient(ellipse 20% 5% at 22% 78%, rgba(80,52,20,.2), transparent),
+    linear-gradient(180deg, #b38c55, #a2814c 50%, #ab8851);
+  box-shadow: inset 0 0 0 2px rgba(60,40,15,.5), inset 0 -3px 0 rgba(60,40,15,.35), 0 6px 16px rgba(35,30,20,.4); }
 .carte::before { content: ""; position: absolute; inset: 7px; pointer-events: none;
-  --clou: radial-gradient(circle, #f1f1ef 0 1px, #a3a3a0 2px, #5d5d5a 4px, rgba(40,25,10,.45) 5px, transparent 6px);
-  background: var(--clou) left top / 13px 13px no-repeat, var(--clou) right top / 13px 13px no-repeat,
-    var(--clou) left bottom / 13px 13px no-repeat, var(--clou) right bottom / 13px 13px no-repeat; }
+  --clou: radial-gradient(circle at 42% 38%, #a9adb2 0 1px, #7d8288 2px, #555a60 3.5px, #33373c 5px, rgba(30,18,6,.5) 6px, transparent 7px);
+  background: var(--clou) left top / 15px 15px no-repeat, var(--clou) right top / 15px 15px no-repeat,
+    var(--clou) left bottom / 15px 15px no-repeat, var(--clou) right bottom / 15px 15px no-repeat; }
 .carte:nth-of-type(odd) { transform: rotate(-.5deg); }
 .carte:nth-of-type(even) { transform: rotate(.4deg); }
-h2 { margin: 0 0 12px; font-size: 1.15rem; color: #24452f; text-transform: uppercase; letter-spacing: .03em; }
-details summary { cursor: pointer; font-weight: 700; color: #24452f; }
+h2 { margin: 0 0 12px; font-size: 1.15rem; color: #1b1209; text-transform: uppercase; letter-spacing: .03em; }
+details summary { cursor: pointer; font-weight: 700; color: #1b1209; }
 details ul { margin: 10px 0 0; padding-left: 1.2em; }
 details li { margin-bottom: 4px; }
-input { font: inherit; padding: .5rem .2rem; border: 0; border-bottom: 2px solid rgba(60,36,14,.45); border-radius: 0; width: 100%; background: transparent; color: var(--texte); }
+input { font: inherit; padding: .5rem .2rem; border: 0; border-bottom: 2px solid rgba(35,22,8,.6); border-radius: 0; width: 100%; background: transparent; color: var(--texte); }
 input:focus { outline: none; border-bottom-color: #24452f; }
-input::placeholder { color: rgba(43,29,16,.6); }
+input::placeholder { color: rgba(27,18,9,.7); }
 .ligne { display: flex; gap: 14px; flex-wrap: wrap; align-items: flex-end; }
 .ligne > input { flex: 1 1 140px; }
 button { font: inherit; cursor: pointer; border: 0; color: inherit; background: none; }
@@ -66,19 +68,19 @@ button:focus-visible, input:focus-visible, summary:focus-visible { outline: 3px 
 .pave button:hover:not(:disabled) { transform: scale(1.08); }
 .pave button.max { box-shadow: 0 0 0 3px #fff, 0 0 0 5px var(--jaune), 0 4px 8px rgba(0,0,0,.18); }
 .total { font-size: 1.1rem; margin: 0 0 6px; }
-.total strong { font-size: 1.6rem; color: #24452f; }
-.message { color: #24452f; font-weight: 700; min-height: 1.4em; margin: 0 0 12px; }
+.total strong { font-size: 1.6rem; color: #1b1209; }
+.message { color: #1b1209; font-weight: 700; min-height: 1.4em; margin: 0 0 12px; }
 table { width: 100%; border-collapse: collapse; }
-th, td { text-align: left; padding: 8px 6px; border-bottom: 1px dashed rgba(60,36,14,.35); }
-th { font-size: .85rem; color: #5b3d1e; }
+th, td { text-align: left; padding: 8px 6px; border-bottom: 1px dashed rgba(35,22,8,.45); }
+th { font-size: .85rem; color: #2e1f0e; }
 td.score, th.score { text-align: right; }
-td.score { font-weight: 800; color: #24452f; }
+td.score { font-weight: 800; color: #1b1209; }
 tr.choisi td { background: rgba(255,244,214,.55); }
 tr[data-id] { cursor: pointer; }
-.rang { width: 2em; color: #5b3d1e; }
-.etat { font-size: .85rem; color: #5b3d1e; }
+.rang { width: 2em; color: #2e1f0e; }
+.etat { font-size: .85rem; color: #2e1f0e; }
 .actions { display: flex; gap: 16px; flex-wrap: wrap; margin-top: 16px; align-items: center; }
-.petit { font-size: .9rem; color: #3d2914; margin: 8px 0 0; }
+.petit { font-size: .9rem; color: #1b1209; margin: 8px 0 0; }
 @media (prefers-reduced-motion: reduce) { .feuille, .pave button { transition: none; } }
 [hidden] { display: none !important; }
 </style>
@@ -135,7 +137,7 @@ tr[data-id] { cursor: pointer; }
       <div class="lancers" id="cases"></div>
       <p class="total">Score : <strong id="jeu-score">0</strong></p>
       <p class="message" id="jeu-message" aria-live="polite"></p>
-      <div class="pave" id="pave" aria-label="Boîtes tombées à ce lancer"></div>
+      <div class="pave" id="pave" aria-label="Boîtes encore debout après ce lancer"></div>
       <div class="actions">
         <button type="button" class="etiquette" id="annuler">Annuler le dernier lancer</button>
       </div>
@@ -215,7 +217,7 @@ function afficherJeu() {
   if (l.length === 1 && l[0] === BOITES) msg = "Strike ! 2 lancers en plus.";
   else if (l.length === 2 && l[0] < BOITES && l[0] + l[1] === BOITES) msg = "Spare ! 1 lancer en plus.";
   else if (fini(l)) msg = "Terminé. Score final : " + score(l) + ".";
-  else msg = `Lancer ${l.length + 1} : combien de boîtes sont tombées ?`;
+  else msg = `Lancer ${l.length + 1} : combien de boîtes sont encore debout ?`;
   document.getElementById("jeu-message").textContent = msg;
   const pave = document.getElementById("pave");
   const max = fini(l) ? -1 : debout(l);
@@ -223,8 +225,8 @@ function afficherJeu() {
   for (let k = 0; k <= BOITES; k++) {
     const b = document.createElement("button");
     b.type = "button"; b.textContent = k; b.disabled = k > max;
-    if (k === max) b.className = "max";
-    b.addEventListener("click", () => lancer(k));
+    if (k === 0 && max >= 0) b.className = "max";
+    b.addEventListener("click", () => lancer(max - k)); // k cans still standing, so max - k knocked down
     pave.appendChild(b);
   }
   document.getElementById("annuler").disabled = l.length === 0;
