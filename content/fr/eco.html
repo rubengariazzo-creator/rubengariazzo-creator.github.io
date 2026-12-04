@@ -367,7 +367,7 @@ document.getElementById("form-membre").addEventListener("submit", async ev => {
   if (!document.getElementById("info-membres").textContent) champ.value = "";
 });
 
-// Read-only leaderboard for people without a code: first name and initial only.
+// Read-only leaderboard for people without a code.
 let enPublic = false;
 async function chargerPublic() {
   try {
@@ -380,7 +380,7 @@ async function chargerPublic() {
     tri.forEach((j, i) => {
       const tr = document.createElement("tr");
       tr.innerHTML = `<td class="rang">${i + 1}</td><td></td><td class="score">${score(j.lancers)}</td>`;
-      tr.children[1].textContent = `${j.prenom} ${j.initiale}.`;
+      tr.children[1].textContent = `${j.prenom} ${j.nom}`;
       tb.appendChild(tr);
     });
   } catch (e) {}
