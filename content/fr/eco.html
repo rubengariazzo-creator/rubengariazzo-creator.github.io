@@ -495,7 +495,9 @@ document.getElementById("form-mdp").addEventListener("submit", async ev => {
   moi = document.getElementById("moi").value;
   try {
     await entrer();
-    try { sessionStorage.setItem("eco-mdp", mdp); sessionStorage.setItem("eco-moi", moi); } catch (e) {}
+    // Ruben or Corentin may log in with the 12-digit code: the journal and members then open without asking again.
+    if (/^\d{12}$/.test(mdp)) codeJournal = mdp;
+    try { sessionStorage.setItem("eco-mdp", mdp); sessionStorage.setItem("eco-moi", moi); if (codeJournal) sessionStorage.setItem("eco-journal", codeJournal); } catch (e) {}
     document.getElementById("mdp").value = "";
   } catch (e) { if (e.message !== "bloque") deconnecter(e.message === "mdp" ? "Prénom ou mot de passe incorrect." : e.message); }
 });
