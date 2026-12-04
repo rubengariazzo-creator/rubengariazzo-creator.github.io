@@ -48,10 +48,9 @@ button { font: inherit; cursor: pointer; border: 0; color: inherit; background: 
 button:disabled { opacity: .35; cursor: default; }
 button:focus-visible, input:focus-visible, summary:focus-visible { outline: 3px solid var(--bleu); outline-offset: 3px; }
 /* Leaf: two opposite corners rounded, a vein down the middle. */
-.feuille { position: relative; padding: .7rem 1.6rem; font-weight: 700; color: #fff; background: linear-gradient(160deg, #3b8a6b, var(--feuille) 60%, #24584a); border-radius: 2.2em 0; box-shadow: 0 3px 8px rgba(35,54,43,.3); transition: transform .15s; }
-.feuille::after { content: ""; position: absolute; left: 12%; right: 12%; top: 50%; height: 1px; background: rgba(255,255,255,.28); transform: rotate(-8deg); }
+.feuille { position: relative; isolation: isolate; padding: .7rem 1.6rem; font-weight: 700; color: #fff; background: linear-gradient(160deg, #3b8a6b, var(--feuille) 60%, #24584a); border-radius: 2.2em 0; box-shadow: 0 3px 8px rgba(35,54,43,.3); transition: transform .15s; }
+.feuille::after { content: ""; position: absolute; z-index: -1; left: 12%; right: 12%; top: 50%; height: 1px; background: rgba(255,255,255,.28); transform: rotate(-8deg); }
 .feuille:hover:not(:disabled) { transform: rotate(-3deg) scale(1.03); }
-.feuille.jaune { color: var(--texte); background: linear-gradient(160deg, #ffd25e, var(--jaune) 60%, #d9930f); }
 /* Paper label with a bit of tape, like the Instagram post titles. */
 .etiquette { position: relative; padding: .45rem .9rem; font-family: Georgia, "Times New Roman", serif; color: var(--texte); background: #fff; box-shadow: 0 2px 6px rgba(0,0,0,.22); transform: rotate(-1.2deg); }
 .etiquette:nth-child(even) { transform: rotate(1deg); }
@@ -79,6 +78,11 @@ tr.choisi td { background: rgba(255,244,214,.55); }
 tr[data-id] { cursor: pointer; }
 .rang { width: 2em; color: #2e1f0e; }
 .etat { font-size: .85rem; color: #2e1f0e; }
+.qui { margin: 0 0 14px; font-size: .95rem; }
+.qui button { text-decoration: underline; font-size: .9rem; padding: 0 .3em; }
+.journal { list-style: none; margin: 10px 0 0; padding: 0; max-height: 320px; overflow: auto; font-size: .88rem; }
+.journal li { padding: 4px 0; border-bottom: 1px dashed rgba(35,22,8,.35); }
+.journal time { font-weight: 700; margin-right: .4em; }
 .actions { display: flex; gap: 16px; flex-wrap: wrap; margin-top: 16px; align-items: center; }
 .petit { font-size: .9rem; color: #1b1209; margin: 8px 0 0; }
 @media (prefers-reduced-motion: reduce) { .feuille, .pave button { transition: none; } }
@@ -93,9 +97,10 @@ tr[data-id] { cursor: pointer; }
   </header>
 
   <section class="carte" id="porte">
-    <h2>Mot de passe</h2>
+    <h2>Connexion</h2>
     <form id="form-mdp" class="ligne">
-      <input id="mdp" type="password" inputmode="numeric" autocomplete="off" aria-label="Mot de passe" required>
+      <input id="moi" autocomplete="off" placeholder="Ton prénom" aria-label="Ton prénom" required>
+      <input id="mdp" type="password" inputmode="numeric" autocomplete="off" placeholder="Mot de passe" aria-label="Mot de passe" required>
       <button type="submit" class="feuille">Entrer</button>
     </form>
     <p class="erreur" id="erreur-mdp" role="alert"></p>
@@ -103,6 +108,7 @@ tr[data-id] { cursor: pointer; }
 
   <div id="appli" hidden>
     <section class="carte">
+      <p class="qui">Connecté : <strong id="qui"></strong><button type="button" id="sortir">changer</button></p>
       <details>
         <summary>Les règles (comptage du bowling)</summary>
         <ul>
@@ -112,7 +118,7 @@ tr[data-id] { cursor: pointer; }
           <li>Le score est le nombre total de boîtes tombées, <span id="n-max">30</span> au maximum (3 strikes).</li>
         </ul>
       </details>
-      <details>
+      <details id="reglages" hidden>
         <summary>Réglages (organisateurs)</summary>
         <form id="form-reglages" class="ligne" style="margin-top:12px">
           <input id="code" type="password" inputmode="numeric" autocomplete="off" placeholder="Code" aria-label="Code organisateur" required>
@@ -121,6 +127,10 @@ tr[data-id] { cursor: pointer; }
         </form>
         <p class="petit" id="info-reglages" role="status"></p>
       </details>
+      <details id="journal" hidden>
+        <summary>Journal (qui a fait quoi)</summary>
+        <ul class="journal" id="journal-liste"></ul>
+      </details>
     </section>
 
     <section class="carte">
@@ -128,7 +138,7 @@ tr[data-id] { cursor: pointer; }
       <form id="form-ajout" class="ligne">
         <input id="prenom" placeholder="Prénom" autocomplete="off" maxlength="60" required>
         <input id="nom" placeholder="Nom" autocomplete="off" maxlength="60" required>
-        <button type="submit" class="feuille jaune">Ajouter</button>
+        <button type="submit" class="feuille">Ajouter</button>
       </form>
     </section>
 
@@ -162,13 +172,15 @@ tr[data-id] { cursor: pointer; }
 <script>
 const API = "https://ecolophi-chamboule.dreamscape-classement.workers.dev";
 let BOITES = 10;
-let mdp = "";
-try { mdp = sessionStorage.getItem("eco-mdp") || ""; } catch (e) {}
+let mdp = "", moi = "";
+try { mdp = sessionStorage.getItem("eco-mdp") || ""; moi = sessionStorage.getItem("eco-moi") || ""; } catch (e) {}
+// Same rule as the server: case and accents do not matter ("chloe" = "Chloé").
+const normaliser = s => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").trim().toLowerCase();
 let joueurs = [];
 let choisi = null;
 
 async function api(chemin, options = {}) {
-  const r = await fetch(API + chemin, { ...options, headers: { "Content-Type": "application/json", "X-Mdp": mdp } });
+  const r = await fetch(API + chemin, { ...options, headers: { "Content-Type": "application/json", "X-Mdp": mdp, "X-Prenom": normaliser(moi), ...(options.headers || {}) } });
   if (r.status === 401) throw new Error("mdp");
   if (r.status === 429) throw new Error("Trop d'essais, attends une minute.");
   if (!r.ok) throw new Error("Le serveur a refusé (" + r.status + ").");
@@ -245,6 +257,10 @@ function afficherListe() {
     tr.innerHTML = `<td class="rang">${i + 1}</td><td></td><td class="score">${score(j.lancers)}</td>`;
     tr.children[1].textContent = `${j.prenom} ${j.nom}`;
     tr.children[1].insertAdjacentHTML("beforeend", etat);
+    const par = document.createElement("div");
+    par.className = "etat";
+    par.textContent = [j.ajoute_par && "ajouté par " + j.ajoute_par, j.note_par && "noté par " + j.note_par].filter(Boolean).join(", ");
+    if (par.textContent) tr.children[1].appendChild(par);
     tr.addEventListener("click", () => { choisi = j.id; afficherTout(); document.getElementById("jeu").scrollIntoView({ behavior: "smooth", block: "start" }); });
     tb.appendChild(tr);
   });
@@ -258,8 +274,23 @@ function regles(n) {
   document.getElementById("n-max").textContent = 3 * n;
   document.getElementById("boites").placeholder = `Nombre de boîtes (${n})`;
 }
+let organisateur = false;
+async function chargerJournal() {
+  if (!organisateur || !document.getElementById("journal").open) return;
+  const lignes = await api("/journal");
+  const ul = document.getElementById("journal-liste");
+  ul.innerHTML = "";
+  lignes.forEach(l => {
+    const li = document.createElement("li");
+    li.innerHTML = "<time></time>";
+    li.firstChild.textContent = new Date(l.quand).toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" });
+    li.append(`${l.qui} · ${l.action} · ${l.detail}`);
+    ul.appendChild(li);
+  });
+}
+document.getElementById("journal").addEventListener("toggle", () => chargerJournal().catch(erreur));
 async function charger() {
-  try { regles((await api("/reglages")).boites); joueurs = await api("/joueurs"); afficherTout(); erreur(); }
+  try { regles((await api("/reglages")).boites); joueurs = await api("/joueurs"); afficherTout(); erreur(); await chargerJournal(); }
   catch (e) { if (e.message === "mdp") return deconnecter(); erreur(e); }
 }
 
@@ -313,7 +344,8 @@ document.getElementById("export").addEventListener("click", () => {
 });
 
 function deconnecter(message) {
-  mdp = ""; try { sessionStorage.removeItem("eco-mdp"); } catch (e) {}
+  mdp = ""; moi = ""; organisateur = false;
+  try { sessionStorage.removeItem("eco-mdp"); sessionStorage.removeItem("eco-moi"); } catch (e) {}
   document.getElementById("appli").hidden = true;
   document.getElementById("porte").hidden = false;
   document.getElementById("erreur-mdp").textContent = message || "";
@@ -322,22 +354,31 @@ function deconnecter(message) {
 document.getElementById("form-mdp").addEventListener("submit", async ev => {
   ev.preventDefault();
   mdp = document.getElementById("mdp").value;
+  moi = document.getElementById("moi").value;
   try {
-    joueurs = await api("/joueurs");
-    regles((await api("/reglages")).boites);
-    try { sessionStorage.setItem("eco-mdp", mdp); } catch (e) {}
-    document.getElementById("porte").hidden = true;
-    document.getElementById("appli").hidden = false;
-    afficherTout();
-  } catch (e) { deconnecter(e.message === "mdp" ? "Mot de passe incorrect." : e.message); }
+    await entrer();
+    try { sessionStorage.setItem("eco-mdp", mdp); sessionStorage.setItem("eco-moi", moi); } catch (e) {}
+    document.getElementById("mdp").value = "";
+  } catch (e) { deconnecter(e.message === "mdp" ? "Prénom ou mot de passe incorrect." : e.message); }
 });
+async function entrer() {
+  const qui = await api("/moi");
+  organisateur = qui.organisateur;
+  document.getElementById("qui").textContent = qui.prenom;
+  document.getElementById("reglages").hidden = !organisateur;
+  document.getElementById("journal").hidden = !organisateur;
+  document.getElementById("porte").hidden = true;
+  document.getElementById("appli").hidden = false;
+  await charger();
+}
+document.getElementById("sortir").addEventListener("click", () => deconnecter());
 
 document.getElementById("form-reglages").addEventListener("submit", async ev => {
   ev.preventDefault();
   const info = document.getElementById("info-reglages");
   const n = Number(document.getElementById("boites").value);
   const r = await fetch(API + "/reglages", { method: "PUT",
-    headers: { "Content-Type": "application/json", "X-Mdp": mdp, "X-Code": document.getElementById("code").value },
+    headers: { "Content-Type": "application/json", "X-Mdp": mdp, "X-Prenom": normaliser(moi), "X-Code": document.getElementById("code").value },
     body: JSON.stringify({ boites: n }) });
   if (r.ok) { regles(n); afficherTout(); info.textContent = `C'est réglé : ${n} boîtes, score maximum ${3 * n}.`; document.getElementById("code").value = ""; }
   else info.textContent = r.status === 403 ? "Code incorrect." : r.status === 429 ? "Trop d'essais, attends une minute." : "Nombre invalide (entre 1 et 100).";
@@ -345,7 +386,7 @@ document.getElementById("form-reglages").addEventListener("submit", async ev => 
 
 // Other phones may be scoring too: refresh the list every 10 s.
 setInterval(() => { if (mdp && !document.hidden) charger(); }, 10000);
-if (mdp) { document.getElementById("porte").hidden = true; document.getElementById("appli").hidden = false; charger(); }
+if (mdp && moi) entrer().catch(e => deconnecter(e.message === "mdp" ? "" : e.message));
 </script>
 </body>
 </html>
