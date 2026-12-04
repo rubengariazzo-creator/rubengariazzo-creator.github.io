@@ -104,6 +104,17 @@ tr[data-id] { cursor: pointer; }
       <button type="submit" class="feuille">Entrer</button>
     </form>
     <p class="erreur" id="erreur-mdp" role="alert"></p>
+    <div class="actions"><button type="button" class="etiquette" id="voir-public">Je n'ai pas de code</button></div>
+  </section>
+
+  <section class="carte" id="public" hidden>
+    <h2>Classement</h2>
+    <table>
+      <thead><tr><th class="rang">#</th><th>Participant</th><th class="score">Score</th></tr></thead>
+      <tbody id="public-liste"></tbody>
+    </table>
+    <p id="public-vide" class="etat">Personne pour l'instant.</p>
+    <div class="actions"><button type="button" class="etiquette" id="quitter-public">J'ai un code</button></div>
   </section>
 
   <section class="carte" id="verrou" hidden>
@@ -145,6 +156,16 @@ tr[data-id] { cursor: pointer; }
           <button type="submit" class="feuille">Ouvrir</button>
         </form>
         <p class="petit" id="info-journal" role="status"></p>
+        <div id="membres" hidden>
+          <h3 style="margin:14px 0 6px">Membres qui peuvent ajouter des gens</h3>
+          <p class="petit" id="membres-fixes"></p>
+          <ul class="journal" id="membres-liste"></ul>
+          <form id="form-membre" class="ligne" style="margin-top:8px">
+            <input id="membre-nom" autocomplete="off" maxlength="30" placeholder="Prénom à ajouter" aria-label="Prénom à ajouter" required>
+            <button type="submit" class="feuille">Ajouter</button>
+          </form>
+          <p class="petit" id="info-membres" role="status"></p>
+        </div>
         <ul class="journal" id="journal-liste"></ul>
       </details>
     </section>
@@ -315,7 +336,66 @@ async function chargerJournal() {
     li.append(`${l.qui} · ${l.action} · ${l.detail}`);
     ul.appendChild(li);
   });
+  if (normaliser(moi) === "ruben") await membres();
 }
+
+// Ruben, with the 12-digit code, manages who may log in.
+async function membres(methode, nom) {
+  const options = { headers: { "X-Journal": codeJournal } };
+  if (methode) Object.assign(options, { method: methode, body: JSON.stringify({ nom }) });
+  let m;
+  try { m = await api("/membres", options); document.getElementById("info-membres").textContent = ""; }
+  catch (e) { document.getElementById("info-membres").textContent = /409/.test(e.message) ? "Ce prénom a déjà accès." : "Prénom refusé (lettres seulement)."; return; }
+  document.getElementById("membres").hidden = false;
+  document.getElementById("membres-fixes").textContent = "Toujours : " + m.fixes.join(", ") + ".";
+  const ul = document.getElementById("membres-liste");
+  ul.innerHTML = "";
+  m.ajoutes.forEach(n => {
+    const li = document.createElement("li");
+    li.textContent = n + " ";
+    const b = document.createElement("button");
+    b.type = "button"; b.textContent = "retirer"; b.style.textDecoration = "underline";
+    b.addEventListener("click", () => membres("DELETE", n));
+    li.appendChild(b);
+    ul.appendChild(li);
+  });
+}
+document.getElementById("form-membre").addEventListener("submit", async ev => {
+  ev.preventDefault();
+  const champ = document.getElementById("membre-nom");
+  await membres("POST", champ.value);
+  if (!document.getElementById("info-membres").textContent) champ.value = "";
+});
+
+// Read-only leaderboard for people without a code: first name and initial only.
+let enPublic = false;
+async function chargerPublic() {
+  try {
+    const r = await fetch(API + "/classement");
+    const d = await r.json();
+    const tri = d.joueurs.sort((a, b) => score(b.lancers) - score(a.lancers));
+    document.getElementById("public-vide").hidden = tri.length > 0;
+    const tb = document.getElementById("public-liste");
+    tb.innerHTML = "";
+    tri.forEach((j, i) => {
+      const tr = document.createElement("tr");
+      tr.innerHTML = `<td class="rang">${i + 1}</td><td></td><td class="score">${score(j.lancers)}</td>`;
+      tr.children[1].textContent = `${j.prenom} ${j.initiale}.`;
+      tb.appendChild(tr);
+    });
+  } catch (e) {}
+}
+document.getElementById("voir-public").addEventListener("click", () => {
+  enPublic = true;
+  document.getElementById("porte").hidden = true;
+  document.getElementById("public").hidden = false;
+  chargerPublic();
+});
+document.getElementById("quitter-public").addEventListener("click", () => {
+  enPublic = false;
+  document.getElementById("public").hidden = true;
+  document.getElementById("porte").hidden = false;
+});
 document.getElementById("journal").addEventListener("toggle", () => chargerJournal().catch(erreur));
 document.getElementById("form-journal").addEventListener("submit", ev => {
   ev.preventDefault();
@@ -383,6 +463,7 @@ function deconnecter(message) {
   codeJournal = "";
   try { sessionStorage.removeItem("eco-mdp"); sessionStorage.removeItem("eco-moi"); sessionStorage.removeItem("eco-journal"); } catch (e) {}
   document.getElementById("journal-liste").innerHTML = "";
+  document.getElementById("membres").hidden = true;
   document.getElementById("appli").hidden = true;
   document.getElementById("verrou").hidden = true;
   document.getElementById("porte").hidden = false;
@@ -443,7 +524,7 @@ document.getElementById("form-reglages").addEventListener("submit", async ev => 
 });
 
 // Other phones may be scoring too: refresh the list every 10 s.
-setInterval(() => { if (mdp && !document.hidden) charger(); }, 10000);
+setInterval(() => { if (document.hidden) return; if (mdp) charger(); else if (enPublic) chargerPublic(); }, 10000);
 if (mdp && moi) entrer().catch(e => { if (e.message !== "bloque") deconnecter(e.message === "mdp" ? "" : e.message); });
 </script>
 </body>
