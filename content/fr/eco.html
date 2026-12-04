@@ -1,0 +1,295 @@
+---
+eleventyExcludeFromCollections: true
+---
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Chamboule-tout Ecolo'Phi</title>
+<style>
+/* Ecolo'Phi colours, taken from their Instagram: sage green, forest green, bee yellow, bird blue. Not the portfolio look. */
+:root { --fond: #dfeccb; --vert: #2f5d46; --vert-clair: #5c8f4e; --jaune: #f5b324; --bleu: #6f9fc4; --creme: #f3e4cf; --texte: #23362b; }
+* { box-sizing: border-box; }
+body { margin: 0; color: var(--texte); font: 17px/1.45 "Trebuchet MS", "Segoe UI", sans-serif; background: radial-gradient(ellipse at 50% 0%, #f4f8ea 0%, var(--fond) 55%, #cfe2b4 100%) fixed; min-height: 100vh; }
+main { max-width: 720px; margin: 0 auto; padding: 20px 16px 64px; }
+header { text-align: center; margin-bottom: 18px; }
+header img { width: 132px; height: auto; border-radius: 50%; box-shadow: 0 0 0 6px #fff, 0 6px 18px rgba(47,93,70,.25); }
+h1 { margin: 14px 0 0; font-size: 1.7rem; color: var(--vert); letter-spacing: .01em; }
+.carte { background: #fff; border-radius: 14px; padding: 16px; margin-bottom: 16px; box-shadow: 0 2px 0 rgba(47,93,70,.08), 0 6px 20px rgba(47,93,70,.10); }
+h2 { margin: 0 0 10px; font-size: 1.2rem; color: var(--vert); }
+details summary { cursor: pointer; font-weight: 700; color: var(--vert); }
+details ul { margin: 10px 0 0; padding-left: 1.2em; }
+details li { margin-bottom: 4px; }
+input { font: inherit; padding: .6rem .7rem; border: 2px solid #cfdcc0; border-radius: 10px; width: 100%; background: #fbfdf7; color: var(--texte); }
+input:focus { outline: none; border-color: var(--bleu); }
+.ligne { display: flex; gap: 10px; flex-wrap: wrap; }
+.ligne > * { flex: 1 1 140px; }
+button { font: inherit; font-weight: 700; border: 0; border-radius: 10px; padding: .65rem 1rem; cursor: pointer; background: var(--vert); color: #fff; }
+button.jaune { background: var(--jaune); color: var(--texte); }
+button.discret { background: #eef3e6; color: var(--vert); }
+button:disabled { opacity: .4; cursor: default; }
+button:focus-visible, input:focus-visible { outline: 3px solid var(--bleu); outline-offset: 2px; }
+.erreur { color: #b3261e; margin: 8px 0 0; min-height: 1.2em; }
+.lancers { display: flex; gap: 8px; margin: 6px 0 12px; }
+.case { width: 52px; height: 52px; border-radius: 10px; display: grid; place-items: center; font-size: 1.4rem; font-weight: 800; background: var(--creme); color: var(--vert); }
+.case.vide { background: #f2f5ee; color: #b9c6ad; }
+.case.bonus { box-shadow: inset 0 0 0 2px var(--jaune); }
+.pave { display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; }
+.pave button { padding: .8rem 0; font-size: 1.25rem; background: var(--bleu); }
+.pave button.max { background: var(--jaune); color: var(--texte); }
+.total { font-size: 1.1rem; margin: 0 0 8px; }
+.total strong { font-size: 1.6rem; color: var(--vert); }
+.message { color: var(--vert-clair); font-weight: 700; min-height: 1.4em; margin: 0 0 8px; }
+table { width: 100%; border-collapse: collapse; }
+th, td { text-align: left; padding: 8px 6px; border-bottom: 1px solid #e6eddc; }
+th { font-size: .85rem; color: var(--vert-clair); font-weight: 700; }
+td.score { font-weight: 800; color: var(--vert); text-align: right; }
+th.score { text-align: right; }
+tr.choisi td { background: #fff7e0; }
+tr[data-id] { cursor: pointer; }
+.rang { width: 2em; color: #8aa07c; }
+.etat { font-size: .85rem; color: #8aa07c; }
+.actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
+[hidden] { display: none !important; }
+@media (max-width: 420px) { .pave { grid-template-columns: repeat(4, 1fr); } }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <img src="/assets/img/eco/ecolophi-logo.webp" width="400" height="395" alt="Logo Ecolo'Phi : une abeille sur une feuille">
+    <h1>Chamboule-tout</h1>
+  </header>
+
+  <section class="carte" id="porte">
+    <h2>Mot de passe</h2>
+    <form id="form-mdp" class="ligne">
+      <input id="mdp" type="password" inputmode="numeric" autocomplete="off" aria-label="Mot de passe" required>
+      <button type="submit">Entrer</button>
+    </form>
+    <p class="erreur" id="erreur-mdp" role="alert"></p>
+  </section>
+
+  <div id="appli" hidden>
+    <section class="carte">
+      <details>
+        <summary>Les règles (comptage du bowling)</summary>
+        <ul>
+          <li>Chaque personne passe une fois et a 2 lancers pour faire tomber les 10 boîtes.</li>
+          <li>Strike (les 10 boîtes au 1er lancer) : on remonte tout et on gagne 2 lancers en plus.</li>
+          <li>Spare (les 10 boîtes en 2 lancers) : on remonte tout et on gagne 1 lancer en plus.</li>
+          <li>Le score est le nombre total de boîtes tombées, 30 au maximum (3 strikes).</li>
+        </ul>
+      </details>
+    </section>
+
+    <section class="carte">
+      <h2>Ajouter un participant</h2>
+      <form id="form-ajout" class="ligne">
+        <input id="prenom" placeholder="Prénom" autocomplete="off" maxlength="60" required>
+        <input id="nom" placeholder="Nom" autocomplete="off" maxlength="60" required>
+        <button type="submit" class="jaune">Ajouter</button>
+      </form>
+    </section>
+
+    <section class="carte" id="jeu" hidden>
+      <h2 id="jeu-nom"></h2>
+      <div class="lancers" id="cases"></div>
+      <p class="total">Score : <strong id="jeu-score">0</strong></p>
+      <p class="message" id="jeu-message" aria-live="polite"></p>
+      <div class="pave" id="pave" aria-label="Boîtes tombées à ce lancer"></div>
+      <div class="actions">
+        <button type="button" class="discret" id="annuler">Annuler le dernier lancer</button>
+      </div>
+    </section>
+
+    <section class="carte">
+      <h2>Classement</h2>
+      <table>
+        <thead><tr><th class="rang">#</th><th>Participant</th><th class="score">Score</th></tr></thead>
+        <tbody id="liste"></tbody>
+      </table>
+      <p id="vide" class="etat">Personne pour l'instant.</p>
+      <div class="actions">
+        <button type="button" class="discret" id="export">Exporter la liste (CSV)</button>
+        <button type="button" class="discret" id="supprimer" hidden>Supprimer le participant choisi</button>
+      </div>
+      <p class="erreur" id="erreur" role="alert"></p>
+    </section>
+  </div>
+</main>
+
+<script>
+const API = "https://ecolophi-chamboule.dreamscape-classement.workers.dev/joueurs";
+const BOITES = 10;
+let mdp = "";
+try { mdp = sessionStorage.getItem("eco-mdp") || ""; } catch (e) {}
+let joueurs = [];
+let choisi = null;
+
+async function api(chemin, options = {}) {
+  const r = await fetch(API + chemin, { ...options, headers: { "Content-Type": "application/json", "X-Mdp": mdp } });
+  if (r.status === 401) throw new Error("mdp");
+  if (r.status === 429) throw new Error("Trop d'essais, attends une minute.");
+  if (!r.ok) throw new Error("Le serveur a refusé (" + r.status + ").");
+  return r.json();
+}
+
+// Bowling 10th-frame rules, one frame per person.
+function fini(l) {
+  if (l.length === 3) return true;
+  return l.length === 2 && l[0] + l[1] < BOITES;
+}
+// Cans standing before the next throw.
+function debout(l) {
+  const [a, b] = l;
+  if (l.length === 0) return BOITES;
+  if (l.length === 1) return a === BOITES ? BOITES : BOITES - a;
+  if (a === BOITES) return b === BOITES ? BOITES : BOITES - b;
+  return BOITES; // spare: everything goes back up
+}
+const score = l => l.reduce((s, n) => s + n, 0);
+// Bowling sheet marks: X strike, / spare, - nothing.
+function symbole(l, i) {
+  const n = l[i];
+  if (n === undefined) return "";
+  // A throw on a fresh set of 10 can be a strike; otherwise it completes the previous one into a spare.
+  const fraiche = i === 0 || (i === 1 && l[0] === BOITES) ||
+    (i === 2 && (l[0] === BOITES ? l[1] === BOITES : l[0] + l[1] === BOITES));
+  if (fraiche && n === BOITES) return "X";
+  if (!fraiche && n === debout(l.slice(0, i))) return "/";
+  return n === 0 ? "-" : String(n);
+}
+const nbCases = l => (l[0] === BOITES || l[0] + l[1] === BOITES ? 3 : 2);
+
+function afficherJeu() {
+  const j = joueurs.find(x => x.id === choisi);
+  document.getElementById("jeu").hidden = !j;
+  document.getElementById("supprimer").hidden = !j;
+  if (!j) return;
+  const l = j.lancers;
+  document.getElementById("jeu-nom").textContent = `${j.prenom} ${j.nom}`;
+  document.getElementById("jeu-score").textContent = score(l);
+  const n = nbCases(l);
+  document.getElementById("cases").innerHTML = Array.from({ length: n }, (_, i) =>
+    `<div class="case${l[i] === undefined ? " vide" : ""}${i === 2 ? " bonus" : ""}">${symbole(l, i) || "&nbsp;"}</div>`).join("");
+  let msg = "";
+  if (l.length === 1 && l[0] === BOITES) msg = "Strike ! 2 lancers en plus.";
+  else if (l.length === 2 && l[0] < BOITES && l[0] + l[1] === BOITES) msg = "Spare ! 1 lancer en plus.";
+  else if (fini(l)) msg = "Terminé. Score final : " + score(l) + ".";
+  else msg = `Lancer ${l.length + 1} : combien de boîtes sont tombées ?`;
+  document.getElementById("jeu-message").textContent = msg;
+  const pave = document.getElementById("pave");
+  const max = fini(l) ? -1 : debout(l);
+  pave.innerHTML = "";
+  for (let k = 0; k <= BOITES; k++) {
+    const b = document.createElement("button");
+    b.type = "button"; b.textContent = k; b.disabled = k > max;
+    if (k === max) b.className = "max";
+    b.addEventListener("click", () => lancer(k));
+    pave.appendChild(b);
+  }
+  document.getElementById("annuler").disabled = l.length === 0;
+}
+
+function afficherListe() {
+  const tri = [...joueurs].sort((a, b) => score(b.lancers) - score(a.lancers) || a.id - b.id);
+  document.getElementById("vide").hidden = tri.length > 0;
+  const tb = document.getElementById("liste");
+  tb.innerHTML = "";
+  tri.forEach((j, i) => {
+    const tr = document.createElement("tr");
+    tr.dataset.id = j.id;
+    if (j.id === choisi) tr.className = "choisi";
+    const etat = fini(j.lancers) ? "" : `<div class="etat">${j.lancers.length ? "en cours" : "pas encore passé"}</div>`;
+    tr.innerHTML = `<td class="rang">${i + 1}</td><td></td><td class="score">${score(j.lancers)}</td>`;
+    tr.children[1].textContent = `${j.prenom} ${j.nom}`;
+    tr.children[1].insertAdjacentHTML("beforeend", etat);
+    tr.addEventListener("click", () => { choisi = j.id; afficherTout(); document.getElementById("jeu").scrollIntoView({ behavior: "smooth", block: "start" }); });
+    tb.appendChild(tr);
+  });
+}
+function afficherTout() { afficherListe(); afficherJeu(); }
+function erreur(e) { document.getElementById("erreur").textContent = e ? e.message : ""; }
+
+async function charger() {
+  try { joueurs = await api(""); afficherTout(); erreur(); }
+  catch (e) { if (e.message === "mdp") return deconnecter(); erreur(e); }
+}
+
+async function lancer(k) {
+  const j = joueurs.find(x => x.id === choisi);
+  if (!j || fini(j.lancers)) return;
+  const avant = j.lancers;
+  j.lancers = [...avant, k];
+  afficherTout();
+  try { await api("/" + j.id, { method: "PUT", body: JSON.stringify({ lancers: j.lancers }) }); erreur(); }
+  catch (e) { j.lancers = avant; afficherTout(); erreur(e); }
+}
+
+document.getElementById("annuler").addEventListener("click", async () => {
+  const j = joueurs.find(x => x.id === choisi);
+  if (!j || !j.lancers.length) return;
+  const avant = j.lancers;
+  j.lancers = avant.slice(0, -1);
+  afficherTout();
+  try { await api("/" + j.id, { method: "PUT", body: JSON.stringify({ lancers: j.lancers }) }); erreur(); }
+  catch (e) { j.lancers = avant; afficherTout(); erreur(e); }
+});
+
+document.getElementById("form-ajout").addEventListener("submit", async ev => {
+  ev.preventDefault();
+  const prenom = document.getElementById("prenom"), nom = document.getElementById("nom");
+  try {
+    const j = await api("", { method: "POST", body: JSON.stringify({ prenom: prenom.value, nom: nom.value }) });
+    joueurs.push(j); choisi = j.id; prenom.value = ""; nom.value = "";
+    afficherTout(); erreur();
+    document.getElementById("jeu").scrollIntoView({ behavior: "smooth", block: "start" });
+  } catch (e) { erreur(e); }
+});
+
+document.getElementById("supprimer").addEventListener("click", async () => {
+  const j = joueurs.find(x => x.id === choisi);
+  if (!j || !confirm(`Supprimer ${j.prenom} ${j.nom} et son score ?`)) return;
+  try { await api("/" + j.id, { method: "DELETE" }); joueurs = joueurs.filter(x => x !== j); choisi = null; afficherTout(); erreur(); }
+  catch (e) { erreur(e); }
+});
+
+document.getElementById("export").addEventListener("click", () => {
+  const cel = s => `"${String(s).replace(/"/g, '""')}"`;
+  const lignes = [["Rang", "Prénom", "Nom", "Lancers", "Score"]].concat(
+    [...joueurs].sort((a, b) => score(b.lancers) - score(a.lancers) || a.id - b.id)
+      .map((j, i) => [i + 1, j.prenom, j.nom, j.lancers.join(" "), score(j.lancers)]));
+  const blob = new Blob(["﻿" + lignes.map(l => l.map(cel).join(";")).join("\r\n")], { type: "text/csv" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob); a.download = "chamboule-tout-ecolophi.csv"; a.click();
+  URL.revokeObjectURL(a.href);
+});
+
+function deconnecter(message) {
+  mdp = ""; try { sessionStorage.removeItem("eco-mdp"); } catch (e) {}
+  document.getElementById("appli").hidden = true;
+  document.getElementById("porte").hidden = false;
+  document.getElementById("erreur-mdp").textContent = message || "";
+}
+
+document.getElementById("form-mdp").addEventListener("submit", async ev => {
+  ev.preventDefault();
+  mdp = document.getElementById("mdp").value;
+  try {
+    joueurs = await api("");
+    try { sessionStorage.setItem("eco-mdp", mdp); } catch (e) {}
+    document.getElementById("porte").hidden = true;
+    document.getElementById("appli").hidden = false;
+    afficherTout();
+  } catch (e) { deconnecter(e.message === "mdp" ? "Mot de passe incorrect." : e.message); }
+});
+
+// Other phones may be scoring too: refresh the list every 10 s.
+setInterval(() => { if (mdp && !document.hidden) charger(); }, 10000);
+if (mdp) { document.getElementById("porte").hidden = true; document.getElementById("appli").hidden = false; charger(); }
+</script>
+</body>
+</html>
