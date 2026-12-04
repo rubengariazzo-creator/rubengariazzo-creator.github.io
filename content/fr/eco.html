@@ -9,51 +9,68 @@ eleventyExcludeFromCollections: true
 <meta name="robots" content="noindex, nofollow">
 <title>Chamboule-tout Ecolo'Phi</title>
 <style>
-/* Ecolo'Phi colours, taken from their Instagram: sage green, forest green, bee yellow, bird blue. Not the portfolio look. */
-:root { --fond: #dfeccb; --vert: #2f5d46; --vert-clair: #5c8f4e; --jaune: #f5b324; --bleu: #6f9fc4; --creme: #f3e4cf; --texte: #23362b; }
+/* Ecolo'Phi look, not the portfolio's: their Instagram feed is the backdrop, cards are taped paper notes,
+   main buttons are leaves (like the ECOLOΨ leaf), score keys are round badges (like the seasonal fruit posts). */
+:root { --sauge: #d9e8c4; --vert: #2f5d46; --feuille: #2e6e56; --vert-clair: #5c8f4e; --jaune: #f5b324; --bleu: #6f9fc4; --creme: #f3e4cf; --texte: #23362b; }
 * { box-sizing: border-box; }
-body { margin: 0; color: var(--texte); font: 17px/1.45 "Trebuchet MS", "Segoe UI", sans-serif; background: radial-gradient(ellipse at 50% 0%, #f4f8ea 0%, var(--fond) 55%, #cfe2b4 100%) fixed; min-height: 100vh; }
-main { max-width: 720px; margin: 0 auto; padding: 20px 16px 64px; }
-header { text-align: center; margin-bottom: 18px; }
-header img { width: 132px; height: auto; border-radius: 50%; box-shadow: 0 0 0 6px #fff, 0 6px 18px rgba(47,93,70,.25); }
-h1 { margin: 14px 0 0; font-size: 1.7rem; color: var(--vert); letter-spacing: .01em; }
-.carte { background: #fff; border-radius: 14px; padding: 16px; margin-bottom: 16px; box-shadow: 0 2px 0 rgba(47,93,70,.08), 0 6px 20px rgba(47,93,70,.10); }
-h2 { margin: 0 0 10px; font-size: 1.2rem; color: var(--vert); }
+body { margin: 0; color: var(--texte); font: 17px/1.45 "Trebuchet MS", "Segoe UI", sans-serif; min-height: 100vh;
+  background: url("/assets/img/eco/fond-instagram.webp") center top / min(100%, 760px) auto repeat-y, linear-gradient(90deg, #cfe2b4, var(--sauge) 30%, var(--sauge) 70%, #cfe2b4) fixed; }
+main { max-width: 680px; margin: 0 auto; padding: 22px 16px 64px; }
+header { text-align: center; margin-bottom: 22px; }
+header img { width: 132px; height: auto; border-radius: 50%; box-shadow: 0 0 0 6px #fff, 0 6px 18px rgba(47,93,70,.35); }
+h1 { display: inline-block; margin: 14px 0 0; padding: .2em .7em; font-size: 1.6rem; color: var(--vert); background: #fff; transform: rotate(-1.5deg); box-shadow: 0 3px 10px rgba(0,0,0,.18); font-family: Georgia, "Times New Roman", serif; font-weight: 400; }
+/* Taped paper note. */
+.carte { position: relative; background: rgba(255,255,255,.96); padding: 22px 16px 16px; margin: 0 0 26px; box-shadow: 0 4px 14px rgba(35,54,43,.25); }
+.carte:nth-of-type(odd) { transform: rotate(-.5deg); }
+.carte:nth-of-type(even) { transform: rotate(.4deg); }
+.carte::before { content: ""; position: absolute; top: -11px; left: 50%; width: 96px; height: 22px; margin-left: -48px; background: rgba(245,179,36,.55); transform: rotate(-3deg); box-shadow: 0 1px 2px rgba(0,0,0,.08); }
+h2 { margin: 0 0 12px; font-size: 1.15rem; color: var(--vert); text-transform: uppercase; letter-spacing: .03em; }
 details summary { cursor: pointer; font-weight: 700; color: var(--vert); }
 details ul { margin: 10px 0 0; padding-left: 1.2em; }
 details li { margin-bottom: 4px; }
-input { font: inherit; padding: .6rem .7rem; border: 2px solid #cfdcc0; border-radius: 10px; width: 100%; background: #fbfdf7; color: var(--texte); }
-input:focus { outline: none; border-color: var(--bleu); }
-.ligne { display: flex; gap: 10px; flex-wrap: wrap; }
-.ligne > * { flex: 1 1 140px; }
-button { font: inherit; font-weight: 700; border: 0; border-radius: 10px; padding: .65rem 1rem; cursor: pointer; background: var(--vert); color: #fff; }
-button.jaune { background: var(--jaune); color: var(--texte); }
-button.discret { background: #eef3e6; color: var(--vert); }
-button:disabled { opacity: .4; cursor: default; }
-button:focus-visible, input:focus-visible { outline: 3px solid var(--bleu); outline-offset: 2px; }
+input { font: inherit; padding: .5rem .2rem; border: 0; border-bottom: 2px solid #b8cfa3; border-radius: 0; width: 100%; background: transparent; color: var(--texte); }
+input:focus { outline: none; border-bottom-color: var(--bleu); }
+.ligne { display: flex; gap: 14px; flex-wrap: wrap; align-items: flex-end; }
+.ligne > input { flex: 1 1 140px; }
+button { font: inherit; cursor: pointer; border: 0; color: inherit; background: none; }
+button:disabled { opacity: .35; cursor: default; }
+button:focus-visible, input:focus-visible, summary:focus-visible { outline: 3px solid var(--bleu); outline-offset: 3px; }
+/* Leaf: two opposite corners rounded, a vein down the middle. */
+.feuille { position: relative; padding: .7rem 1.6rem; font-weight: 700; color: #fff; background: linear-gradient(160deg, #3b8a6b, var(--feuille) 60%, #24584a); border-radius: 2.2em 0; box-shadow: 0 3px 8px rgba(35,54,43,.3); transition: transform .15s; }
+.feuille::after { content: ""; position: absolute; left: 12%; right: 12%; top: 50%; height: 1px; background: rgba(255,255,255,.28); transform: rotate(-8deg); }
+.feuille:hover:not(:disabled) { transform: rotate(-3deg) scale(1.03); }
+.feuille.jaune { color: var(--texte); background: linear-gradient(160deg, #ffd25e, var(--jaune) 60%, #d9930f); }
+/* Paper label with a bit of tape, like the Instagram post titles. */
+.etiquette { position: relative; padding: .45rem .9rem; font-family: Georgia, "Times New Roman", serif; color: var(--texte); background: #fff; box-shadow: 0 2px 6px rgba(0,0,0,.22); transform: rotate(-1.2deg); }
+.etiquette:nth-child(even) { transform: rotate(1deg); }
+.etiquette::before { content: ""; position: absolute; top: -6px; left: 50%; width: 34px; height: 12px; margin-left: -17px; background: rgba(111,159,196,.45); }
+.etiquette:hover:not(:disabled) { transform: rotate(0); }
 .erreur { color: #b3261e; margin: 8px 0 0; min-height: 1.2em; }
-.lancers { display: flex; gap: 8px; margin: 6px 0 12px; }
-.case { width: 52px; height: 52px; border-radius: 10px; display: grid; place-items: center; font-size: 1.4rem; font-weight: 800; background: var(--creme); color: var(--vert); }
-.case.vide { background: #f2f5ee; color: #b9c6ad; }
-.case.bonus { box-shadow: inset 0 0 0 2px var(--jaune); }
-.pave { display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; }
-.pave button { padding: .8rem 0; font-size: 1.25rem; background: var(--bleu); }
-.pave button.max { background: var(--jaune); color: var(--texte); }
-.total { font-size: 1.1rem; margin: 0 0 8px; }
+/* Round badges, like the fruit and vegetable posts. */
+.lancers { display: flex; gap: 10px; margin: 4px 0 12px; }
+.case { width: 54px; height: 54px; border-radius: 50%; display: grid; place-items: center; font-size: 1.4rem; font-weight: 800; background: var(--creme); color: var(--vert); box-shadow: 0 0 0 3px #fff, 0 0 0 5px var(--vert-clair); }
+.case.vide { background: #f6f8f2; color: transparent; box-shadow: 0 0 0 3px #fff, 0 0 0 5px #cfdcc0; }
+.case.bonus { box-shadow: 0 0 0 3px #fff, 0 0 0 5px var(--jaune); }
+.pave { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; }
+.pave button { width: 54px; height: 54px; border-radius: 50%; font-size: 1.3rem; font-weight: 800; color: var(--vert); background: radial-gradient(circle at 35% 30%, #fff, var(--creme) 70%); box-shadow: 0 0 0 3px #fff, 0 0 0 5px var(--bleu), 0 4px 8px rgba(0,0,0,.18); transition: transform .12s; }
+.pave button:hover:not(:disabled) { transform: scale(1.08); }
+.pave button.max { box-shadow: 0 0 0 3px #fff, 0 0 0 5px var(--jaune), 0 4px 8px rgba(0,0,0,.18); }
+.total { font-size: 1.1rem; margin: 0 0 6px; }
 .total strong { font-size: 1.6rem; color: var(--vert); }
-.message { color: var(--vert-clair); font-weight: 700; min-height: 1.4em; margin: 0 0 8px; }
+.message { color: var(--vert-clair); font-weight: 700; min-height: 1.4em; margin: 0 0 12px; }
 table { width: 100%; border-collapse: collapse; }
-th, td { text-align: left; padding: 8px 6px; border-bottom: 1px solid #e6eddc; }
-th { font-size: .85rem; color: var(--vert-clair); font-weight: 700; }
-td.score { font-weight: 800; color: var(--vert); text-align: right; }
-th.score { text-align: right; }
-tr.choisi td { background: #fff7e0; }
+th, td { text-align: left; padding: 8px 6px; border-bottom: 1px dashed #d4e0c6; }
+th { font-size: .85rem; color: var(--vert-clair); }
+td.score, th.score { text-align: right; }
+td.score { font-weight: 800; color: var(--vert); }
+tr.choisi td { background: #fff4d6; }
 tr[data-id] { cursor: pointer; }
 .rang { width: 2em; color: #8aa07c; }
 .etat { font-size: .85rem; color: #8aa07c; }
-.actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
+.actions { display: flex; gap: 16px; flex-wrap: wrap; margin-top: 16px; align-items: center; }
+.petit { font-size: .9rem; color: #6c7f62; margin: 8px 0 0; }
+@media (prefers-reduced-motion: reduce) { .feuille, .pave button { transition: none; } }
 [hidden] { display: none !important; }
-@media (max-width: 420px) { .pave { grid-template-columns: repeat(4, 1fr); } }
 </style>
 </head>
 <body>
@@ -67,7 +84,7 @@ tr[data-id] { cursor: pointer; }
     <h2>Mot de passe</h2>
     <form id="form-mdp" class="ligne">
       <input id="mdp" type="password" inputmode="numeric" autocomplete="off" aria-label="Mot de passe" required>
-      <button type="submit">Entrer</button>
+      <button type="submit" class="feuille">Entrer</button>
     </form>
     <p class="erreur" id="erreur-mdp" role="alert"></p>
   </section>
@@ -77,11 +94,20 @@ tr[data-id] { cursor: pointer; }
       <details>
         <summary>Les règles (comptage du bowling)</summary>
         <ul>
-          <li>Chaque personne passe une fois et a 2 lancers pour faire tomber les 10 boîtes.</li>
-          <li>Strike (les 10 boîtes au 1er lancer) : on remonte tout et on gagne 2 lancers en plus.</li>
-          <li>Spare (les 10 boîtes en 2 lancers) : on remonte tout et on gagne 1 lancer en plus.</li>
-          <li>Le score est le nombre total de boîtes tombées, 30 au maximum (3 strikes).</li>
+          <li>Chaque personne passe une fois et a 2 lancers pour faire tomber les <span class="n-boites">10</span> boîtes.</li>
+          <li>Strike (les <span class="n-boites">10</span> boîtes au 1er lancer) : on remonte tout et on gagne 2 lancers en plus.</li>
+          <li>Spare (les <span class="n-boites">10</span> boîtes en 2 lancers) : on remonte tout et on gagne 1 lancer en plus.</li>
+          <li>Le score est le nombre total de boîtes tombées, <span id="n-max">30</span> au maximum (3 strikes).</li>
         </ul>
+      </details>
+      <details>
+        <summary>Réglages (organisateurs)</summary>
+        <form id="form-reglages" class="ligne" style="margin-top:12px">
+          <input id="code" type="password" inputmode="numeric" autocomplete="off" placeholder="Code" aria-label="Code organisateur" required>
+          <input id="boites" type="number" min="1" max="100" placeholder="Nombre de boîtes" aria-label="Nombre de boîtes" required>
+          <button type="submit" class="feuille">Enregistrer</button>
+        </form>
+        <p class="petit" id="info-reglages" role="status"></p>
       </details>
     </section>
 
@@ -90,7 +116,7 @@ tr[data-id] { cursor: pointer; }
       <form id="form-ajout" class="ligne">
         <input id="prenom" placeholder="Prénom" autocomplete="off" maxlength="60" required>
         <input id="nom" placeholder="Nom" autocomplete="off" maxlength="60" required>
-        <button type="submit" class="jaune">Ajouter</button>
+        <button type="submit" class="feuille jaune">Ajouter</button>
       </form>
     </section>
 
@@ -101,7 +127,7 @@ tr[data-id] { cursor: pointer; }
       <p class="message" id="jeu-message" aria-live="polite"></p>
       <div class="pave" id="pave" aria-label="Boîtes tombées à ce lancer"></div>
       <div class="actions">
-        <button type="button" class="discret" id="annuler">Annuler le dernier lancer</button>
+        <button type="button" class="etiquette" id="annuler">Annuler le dernier lancer</button>
       </div>
     </section>
 
@@ -113,8 +139,8 @@ tr[data-id] { cursor: pointer; }
       </table>
       <p id="vide" class="etat">Personne pour l'instant.</p>
       <div class="actions">
-        <button type="button" class="discret" id="export">Exporter la liste (CSV)</button>
-        <button type="button" class="discret" id="supprimer" hidden>Supprimer le participant choisi</button>
+        <button type="button" class="etiquette" id="export">Exporter la liste (CSV)</button>
+        <button type="button" class="etiquette" id="supprimer" hidden>Supprimer le participant choisi</button>
       </div>
       <p class="erreur" id="erreur" role="alert"></p>
     </section>
@@ -122,8 +148,8 @@ tr[data-id] { cursor: pointer; }
 </main>
 
 <script>
-const API = "https://ecolophi-chamboule.dreamscape-classement.workers.dev/joueurs";
-const BOITES = 10;
+const API = "https://ecolophi-chamboule.dreamscape-classement.workers.dev";
+let BOITES = 10;
 let mdp = "";
 try { mdp = sessionStorage.getItem("eco-mdp") || ""; } catch (e) {}
 let joueurs = [];
@@ -214,8 +240,14 @@ function afficherListe() {
 function afficherTout() { afficherListe(); afficherJeu(); }
 function erreur(e) { document.getElementById("erreur").textContent = e ? e.message : ""; }
 
+function regles(n) {
+  BOITES = n;
+  document.querySelectorAll(".n-boites").forEach(e => e.textContent = n);
+  document.getElementById("n-max").textContent = 3 * n;
+  document.getElementById("boites").placeholder = `Nombre de boîtes (${n})`;
+}
 async function charger() {
-  try { joueurs = await api(""); afficherTout(); erreur(); }
+  try { regles((await api("/reglages")).boites); joueurs = await api("/joueurs"); afficherTout(); erreur(); }
   catch (e) { if (e.message === "mdp") return deconnecter(); erreur(e); }
 }
 
@@ -225,7 +257,7 @@ async function lancer(k) {
   const avant = j.lancers;
   j.lancers = [...avant, k];
   afficherTout();
-  try { await api("/" + j.id, { method: "PUT", body: JSON.stringify({ lancers: j.lancers }) }); erreur(); }
+  try { await api("/joueurs/" + j.id, { method: "PUT", body: JSON.stringify({ lancers: j.lancers }) }); erreur(); }
   catch (e) { j.lancers = avant; afficherTout(); erreur(e); }
 }
 
@@ -235,7 +267,7 @@ document.getElementById("annuler").addEventListener("click", async () => {
   const avant = j.lancers;
   j.lancers = avant.slice(0, -1);
   afficherTout();
-  try { await api("/" + j.id, { method: "PUT", body: JSON.stringify({ lancers: j.lancers }) }); erreur(); }
+  try { await api("/joueurs/" + j.id, { method: "PUT", body: JSON.stringify({ lancers: j.lancers }) }); erreur(); }
   catch (e) { j.lancers = avant; afficherTout(); erreur(e); }
 });
 
@@ -243,7 +275,7 @@ document.getElementById("form-ajout").addEventListener("submit", async ev => {
   ev.preventDefault();
   const prenom = document.getElementById("prenom"), nom = document.getElementById("nom");
   try {
-    const j = await api("", { method: "POST", body: JSON.stringify({ prenom: prenom.value, nom: nom.value }) });
+    const j = await api("/joueurs", { method: "POST", body: JSON.stringify({ prenom: prenom.value, nom: nom.value }) });
     joueurs.push(j); choisi = j.id; prenom.value = ""; nom.value = "";
     afficherTout(); erreur();
     document.getElementById("jeu").scrollIntoView({ behavior: "smooth", block: "start" });
@@ -253,7 +285,7 @@ document.getElementById("form-ajout").addEventListener("submit", async ev => {
 document.getElementById("supprimer").addEventListener("click", async () => {
   const j = joueurs.find(x => x.id === choisi);
   if (!j || !confirm(`Supprimer ${j.prenom} ${j.nom} et son score ?`)) return;
-  try { await api("/" + j.id, { method: "DELETE" }); joueurs = joueurs.filter(x => x !== j); choisi = null; afficherTout(); erreur(); }
+  try { await api("/joueurs/" + j.id, { method: "DELETE" }); joueurs = joueurs.filter(x => x !== j); choisi = null; afficherTout(); erreur(); }
   catch (e) { erreur(e); }
 });
 
@@ -279,12 +311,24 @@ document.getElementById("form-mdp").addEventListener("submit", async ev => {
   ev.preventDefault();
   mdp = document.getElementById("mdp").value;
   try {
-    joueurs = await api("");
+    joueurs = await api("/joueurs");
+    regles((await api("/reglages")).boites);
     try { sessionStorage.setItem("eco-mdp", mdp); } catch (e) {}
     document.getElementById("porte").hidden = true;
     document.getElementById("appli").hidden = false;
     afficherTout();
   } catch (e) { deconnecter(e.message === "mdp" ? "Mot de passe incorrect." : e.message); }
+});
+
+document.getElementById("form-reglages").addEventListener("submit", async ev => {
+  ev.preventDefault();
+  const info = document.getElementById("info-reglages");
+  const n = Number(document.getElementById("boites").value);
+  const r = await fetch(API + "/reglages", { method: "PUT",
+    headers: { "Content-Type": "application/json", "X-Mdp": mdp, "X-Code": document.getElementById("code").value },
+    body: JSON.stringify({ boites: n }) });
+  if (r.ok) { regles(n); afficherTout(); info.textContent = `C'est réglé : ${n} boîtes, score maximum ${3 * n}.`; document.getElementById("code").value = ""; }
+  else info.textContent = r.status === 403 ? "Code incorrect." : r.status === 429 ? "Trop d'essais, attends une minute." : "Nombre invalide (entre 1 et 100).";
 });
 
 // Other phones may be scoring too: refresh the list every 10 s.
