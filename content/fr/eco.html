@@ -106,6 +106,17 @@ tr[data-id] { cursor: pointer; }
     <p class="erreur" id="erreur-mdp" role="alert"></p>
   </section>
 
+  <section class="carte" id="verrou" hidden>
+    <h2>Page bloquée</h2>
+    <p>Trop de connexions ratées en une minute. Pour rouvrir, entre le code du journal et choisis le nouveau mot de passe à 4 chiffres des membres.</p>
+    <form id="form-verrou" class="ligne">
+      <input id="verrou-code" type="password" inputmode="numeric" autocomplete="off" placeholder="Code du journal (12 chiffres)" aria-label="Code du journal" required>
+      <input id="verrou-mdp" inputmode="numeric" autocomplete="off" pattern="[0-9]{4}" maxlength="4" placeholder="Nouveau mot de passe (4 chiffres)" aria-label="Nouveau mot de passe à 4 chiffres" required>
+      <button type="submit" class="feuille">Débloquer</button>
+    </form>
+    <p class="erreur" id="erreur-verrou" role="alert"></p>
+  </section>
+
   <div id="appli" hidden>
     <section class="carte">
       <p class="qui">Connecté : <strong id="qui"></strong><button type="button" id="sortir">changer</button></p>
@@ -187,6 +198,7 @@ let choisi = null;
 async function api(chemin, options = {}) {
   const r = await fetch(API + chemin, { ...options, headers: { "Content-Type": "application/json", "X-Mdp": mdp, "X-Prenom": normaliser(moi), ...(options.headers || {}) } });
   if (r.status === 401) throw new Error("mdp");
+  if (r.status === 423) { bloquer(); throw new Error("bloque"); }
   if (r.status === 429) throw new Error("Trop d'essais, attends une minute.");
   if (!r.ok) throw new Error("Le serveur a refusé (" + r.status + ").");
   return r.json();
@@ -314,7 +326,7 @@ document.getElementById("form-journal").addEventListener("submit", ev => {
 });
 async function charger() {
   try { regles((await api("/reglages")).boites); joueurs = await api("/joueurs"); afficherTout(); erreur(); await chargerJournal(); }
-  catch (e) { if (e.message === "mdp") return deconnecter(); erreur(e); }
+  catch (e) { if (e.message === "mdp") return deconnecter(); if (e.message !== "bloque") erreur(e); }
 }
 
 async function lancer(k) {
@@ -372,9 +384,29 @@ function deconnecter(message) {
   try { sessionStorage.removeItem("eco-mdp"); sessionStorage.removeItem("eco-moi"); sessionStorage.removeItem("eco-journal"); } catch (e) {}
   document.getElementById("journal-liste").innerHTML = "";
   document.getElementById("appli").hidden = true;
+  document.getElementById("verrou").hidden = true;
   document.getElementById("porte").hidden = false;
   document.getElementById("erreur-mdp").textContent = message || "";
 }
+function bloquer() {
+  deconnecter();
+  document.getElementById("porte").hidden = true;
+  document.getElementById("verrou").hidden = false;
+}
+document.getElementById("form-verrou").addEventListener("submit", async ev => {
+  ev.preventDefault();
+  const nouveau = document.getElementById("verrou-mdp").value;
+  const r = await fetch(API + "/debloquer", { method: "POST",
+    headers: { "Content-Type": "application/json", "X-Journal": document.getElementById("verrou-code").value.trim() },
+    body: JSON.stringify({ mdp: nouveau }) });
+  if (!r.ok) {
+    document.getElementById("erreur-verrou").textContent = r.status === 403 ? "Code du journal incorrect." : r.status === 429 ? "Trop d'essais, attends une minute." : "Le mot de passe doit faire 4 chiffres.";
+    return;
+  }
+  document.getElementById("verrou-code").value = ""; document.getElementById("verrou-mdp").value = "";
+  document.getElementById("erreur-verrou").textContent = "";
+  deconnecter(`Page débloquée. Nouveau mot de passe des membres : ${nouveau}`);
+});
 
 document.getElementById("form-mdp").addEventListener("submit", async ev => {
   ev.preventDefault();
@@ -384,7 +416,7 @@ document.getElementById("form-mdp").addEventListener("submit", async ev => {
     await entrer();
     try { sessionStorage.setItem("eco-mdp", mdp); sessionStorage.setItem("eco-moi", moi); } catch (e) {}
     document.getElementById("mdp").value = "";
-  } catch (e) { deconnecter(e.message === "mdp" ? "Prénom ou mot de passe incorrect." : e.message); }
+  } catch (e) { if (e.message !== "bloque") deconnecter(e.message === "mdp" ? "Prénom ou mot de passe incorrect." : e.message); }
 });
 async function entrer() {
   const qui = await api("/moi");
@@ -405,12 +437,14 @@ document.getElementById("form-reglages").addEventListener("submit", async ev => 
     headers: { "Content-Type": "application/json", "X-Mdp": mdp, "X-Prenom": normaliser(moi), "X-Code": document.getElementById("code").value },
     body: JSON.stringify({ boites: n }) });
   if (r.ok) { regles(n); afficherTout(); info.textContent = `C'est réglé : ${n} boîtes, score maximum ${3 * n}.`; document.getElementById("code").value = ""; }
+  else if (r.status === 409) info.textContent = `Déjà changé il y a moins d'une heure : réessaie dans ${(await r.json()).minutes} min, ou utilise le code du journal.`;
+  else if (r.status === 423) bloquer();
   else info.textContent = r.status === 403 ? "Code incorrect." : r.status === 429 ? "Trop d'essais, attends une minute." : "Nombre invalide (entre 1 et 100).";
 });
 
 // Other phones may be scoring too: refresh the list every 10 s.
 setInterval(() => { if (mdp && !document.hidden) charger(); }, 10000);
-if (mdp && moi) entrer().catch(e => deconnecter(e.message === "mdp" ? "" : e.message));
+if (mdp && moi) entrer().catch(e => { if (e.message !== "bloque") deconnecter(e.message === "mdp" ? "" : e.message); });
 </script>
 </body>
 </html>
