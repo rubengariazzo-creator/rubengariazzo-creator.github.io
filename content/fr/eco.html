@@ -336,10 +336,10 @@ async function chargerJournal() {
     li.append(`${l.qui} · ${l.action} · ${l.detail}`);
     ul.appendChild(li);
   });
-  if (normaliser(moi) === "ruben") await membres();
+  if (organisateur) await membres();
 }
 
-// Ruben, with the 12-digit code, manages who may log in.
+// Ruben and Corentin, with the 12-digit code, manage who may log in.
 async function membres(methode, nom) {
   const options = { headers: { "X-Journal": codeJournal } };
   if (methode) Object.assign(options, { method: methode, body: JSON.stringify({ nom }) });
