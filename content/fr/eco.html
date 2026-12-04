@@ -127,8 +127,13 @@ tr[data-id] { cursor: pointer; }
         </form>
         <p class="petit" id="info-reglages" role="status"></p>
       </details>
-      <details id="journal" hidden>
+      <details id="journal">
         <summary>Journal (qui a fait quoi)</summary>
+        <form id="form-journal" class="ligne" style="margin-top:12px">
+          <input id="code-journal" type="password" inputmode="numeric" autocomplete="off" placeholder="Code du journal (12 chiffres)" aria-label="Code du journal" required>
+          <button type="submit" class="feuille">Ouvrir</button>
+        </form>
+        <p class="petit" id="info-journal" role="status"></p>
         <ul class="journal" id="journal-liste"></ul>
       </details>
     </section>
@@ -275,9 +280,20 @@ function regles(n) {
   document.getElementById("boites").placeholder = `Nombre de boîtes (${n})`;
 }
 let organisateur = false;
+let codeJournal = "";
+try { codeJournal = sessionStorage.getItem("eco-journal") || ""; } catch (e) {}
 async function chargerJournal() {
-  if (!organisateur || !document.getElementById("journal").open) return;
-  const lignes = await api("/journal");
+  document.getElementById("form-journal").hidden = !!codeJournal;
+  if (!codeJournal || !document.getElementById("journal").open) return;
+  let lignes;
+  try { lignes = await api("/journal", { headers: { "X-Journal": codeJournal } }); }
+  catch (e) {
+    codeJournal = ""; try { sessionStorage.removeItem("eco-journal"); } catch (x) {}
+    document.getElementById("form-journal").hidden = false;
+    document.getElementById("info-journal").textContent = "Code du journal incorrect.";
+    return;
+  }
+  document.getElementById("info-journal").textContent = lignes.length ? "" : "Rien pour l'instant.";
   const ul = document.getElementById("journal-liste");
   ul.innerHTML = "";
   lignes.forEach(l => {
@@ -289,6 +305,13 @@ async function chargerJournal() {
   });
 }
 document.getElementById("journal").addEventListener("toggle", () => chargerJournal().catch(erreur));
+document.getElementById("form-journal").addEventListener("submit", ev => {
+  ev.preventDefault();
+  codeJournal = document.getElementById("code-journal").value.trim();
+  document.getElementById("code-journal").value = "";
+  try { sessionStorage.setItem("eco-journal", codeJournal); } catch (e) {}
+  chargerJournal().catch(erreur);
+});
 async function charger() {
   try { regles((await api("/reglages")).boites); joueurs = await api("/joueurs"); afficherTout(); erreur(); await chargerJournal(); }
   catch (e) { if (e.message === "mdp") return deconnecter(); erreur(e); }
@@ -345,7 +368,9 @@ document.getElementById("export").addEventListener("click", () => {
 
 function deconnecter(message) {
   mdp = ""; moi = ""; organisateur = false;
-  try { sessionStorage.removeItem("eco-mdp"); sessionStorage.removeItem("eco-moi"); } catch (e) {}
+  codeJournal = "";
+  try { sessionStorage.removeItem("eco-mdp"); sessionStorage.removeItem("eco-moi"); sessionStorage.removeItem("eco-journal"); } catch (e) {}
+  document.getElementById("journal-liste").innerHTML = "";
   document.getElementById("appli").hidden = true;
   document.getElementById("porte").hidden = false;
   document.getElementById("erreur-mdp").textContent = message || "";
@@ -366,7 +391,6 @@ async function entrer() {
   organisateur = qui.organisateur;
   document.getElementById("qui").textContent = qui.prenom;
   document.getElementById("reglages").hidden = !organisateur;
-  document.getElementById("journal").hidden = !organisateur;
   document.getElementById("porte").hidden = true;
   document.getElementById("appli").hidden = false;
   await charger();
