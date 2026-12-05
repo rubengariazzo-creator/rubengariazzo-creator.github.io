@@ -91,18 +91,60 @@ tr[data-id] { cursor: pointer; }
 .journal time { font-weight: 700; margin-right: .4em; }
 .actions { display: flex; gap: 16px; flex-wrap: wrap; margin-top: 16px; align-items: center; }
 .petit { font-size: .9rem; color: #1b1209; margin: 8px 0 0; }
+.compte { position: sticky; top: 0; z-index: 5; margin: 0; padding: .6rem 1rem; text-align: center; font-weight: 800; color: #fff; background: #b3261e; box-shadow: 0 3px 10px rgba(0,0,0,.3); }
+.bas { justify-content: center; margin-top: 0; }
+/* Draw board: wheel of names on the left, slot reel of prizes on the right. */
+.plateau { left: 50%; width: min(94vw, 900px); translate: -50% 0; text-align: center; }
+.tirage { display: grid; grid-template-columns: 1fr 1fr; gap: 22px; align-items: start; }
+@media (max-width: 640px) { .tirage { grid-template-columns: 1fr; } }
+.roue-cadre { position: relative; width: min(100%, 340px); margin: 14px auto 0; }
+.roue-cadre::before { content: ""; position: absolute; z-index: 1; top: -14px; left: 50%; margin-left: -13px; border: 13px solid transparent; border-top: 24px solid #8e1b14; border-bottom: 0; filter: drop-shadow(0 2px 2px rgba(0,0,0,.4)); }
+.roue { display: block; width: 100%; height: auto; border-radius: 50%; box-shadow: 0 0 0 6px #fff, 0 0 0 9px var(--vert), 0 8px 20px rgba(0,0,0,.35); }
+.roue text { font: 700 7px "Trebuchet MS", sans-serif; fill: #1b1209; }
+.slot { position: relative; height: 72px; margin: 14px auto 0; max-width: 360px; overflow: hidden; background: #fff; border-radius: 6px; box-shadow: inset 0 8px 10px -6px rgba(0,0,0,.45), inset 0 -8px 10px -6px rgba(0,0,0,.45), 0 0 0 4px var(--jaune), 0 6px 14px rgba(0,0,0,.3); }
+#bande div { height: 72px; display: grid; place-items: center; padding: 0 10px; font: 700 1.15rem/1.15 Georgia, serif; color: var(--vert); }
+.gagne { min-height: 2.6em; margin: 14px 0 0; font: 700 1.35rem/1.2 Georgia, serif; color: #1b1209; }
+.liste-lots { list-style: none; margin: 8px 0 0; padding: 0; }
+.liste-lots li { padding: 6px 0; border-bottom: 1px dashed rgba(35,22,8,.45); }
+.liste-lots button { text-decoration: underline; font-size: .9rem; margin-left: .4em; }
 @media (prefers-reduced-motion: reduce) { .feuille, .pave button { transition: none; } }
 [hidden] { display: none !important; }
 </style>
 </head>
 <body>
+<p class="compte" id="compte" role="status" hidden></p>
 <main>
   <header>
     <img src="/assets/img/eco/ecolophi-logo.webp" width="400" height="395" alt="Logo Ecolo'Phi : une abeille sur une feuille">
     <h1>Chamboule-tout</h1>
   </header>
 
-  <section class="carte" id="porte">
+  <section class="carte plateau" id="tirage" hidden>
+    <h2 id="tirage-titre">Tirage au sort</h2>
+    <div class="tirage">
+      <div>
+        <div class="roue-cadre"><svg class="roue" id="roue" viewBox="-100 -100 200 200" role="img" aria-label="Roue des participants"></svg></div>
+        <p class="gagne" id="gagnant" aria-live="polite"></p>
+      </div>
+      <div>
+        <div class="slot"><div id="bande"></div></div>
+        <p class="gagne" id="lot-gagne" aria-live="polite"></p>
+      </div>
+    </div>
+    <ul class="liste-lots" id="deja"></ul>
+  </section>
+
+  <section class="carte" id="resultats" hidden>
+    <h2>Les gagnants de la tombola</h2>
+    <ul class="liste-lots" id="resultats-liste"></ul>
+    <form id="form-reinit" class="ligne" style="margin-top:16px" hidden>
+      <input id="reinit-code" type="password" inputmode="numeric" autocomplete="off" placeholder="Code du journal (12 chiffres)" aria-label="Code du journal" required>
+      <button type="submit" class="feuille">Réinitialiser</button>
+    </form>
+    <p class="erreur" id="erreur-reinit" role="alert"></p>
+  </section>
+
+  <section class="carte" id="porte" hidden>
     <h2>Connexion</h2>
     <form id="form-mdp" class="ligne">
       <input id="moi" autocomplete="off" placeholder="Ton prénom" aria-label="Ton prénom" required>
@@ -110,18 +152,18 @@ tr[data-id] { cursor: pointer; }
       <button type="submit" class="feuille">Entrer</button>
     </form>
     <p class="erreur" id="erreur-mdp" role="alert"></p>
-    <div class="actions"><button type="button" class="etiquette" id="voir-public">Je n'ai pas de code</button></div>
+    <div class="actions"><button type="button" class="etiquette" id="retour">Revenir au classement</button></div>
   </section>
 
-  <section class="carte" id="public" hidden>
+  <section class="carte" id="public">
     <h2>Classement</h2>
     <table>
       <thead><tr><th class="rang">#</th><th>Participant</th><th class="score">Score</th></tr></thead>
       <tbody id="public-liste"></tbody>
     </table>
     <p id="public-vide" class="etat">Personne pour l'instant.</p>
-    <div class="actions"><button type="button" class="etiquette" id="quitter-public">J'ai un code</button></div>
   </section>
+  <div class="actions bas" id="bas"><button type="button" class="etiquette" id="se-connecter">Se connecter</button></div>
 
   <section class="carte" id="verrou" hidden>
     <h2>Page bloquée</h2>
@@ -207,6 +249,23 @@ tr[data-id] { cursor: pointer; }
         <button type="button" class="etiquette" id="supprimer" hidden>Supprimer le participant choisi</button>
       </div>
       <p class="erreur" id="erreur" role="alert"></p>
+    </section>
+
+    <section class="carte" id="tombola">
+      <h2>Tombola</h2>
+      <p class="petit" id="tombola-info"></p>
+      <ul class="liste-lots" id="lots-liste"></ul>
+      <div id="tombola-ouverte">
+        <form id="form-lot" class="ligne" style="margin-top:10px">
+          <input id="lot-nom" autocomplete="off" maxlength="80" placeholder="Nom du lot" aria-label="Nom du lot" required>
+          <button type="submit" class="feuille">Ajouter un lot</button>
+        </form>
+        <form id="form-fermer" class="ligne" style="margin-top:18px">
+          <input id="fermer-code" type="password" inputmode="numeric" autocomplete="off" placeholder="Code du journal (12 chiffres)" aria-label="Code du journal" required>
+          <button type="submit" class="etiquette">Fermer la tombola</button>
+        </form>
+      </div>
+      <p class="erreur" id="erreur-tombola" role="alert"></p>
     </section>
   </div>
 </main>
@@ -394,31 +453,163 @@ document.getElementById("form-membre").addEventListener("submit", async ev => {
   if (!document.getElementById("info-membres").textContent) champ.value = "";
 });
 
-// Read-only leaderboard for people without a code.
-let enPublic = false;
+// Everyone polls /classement: leaderboard, prizes and the draw, timed on the server's clock so all screens match.
+let D = null, decalage = 0, dernier = 0, dernierMembres = 0, connecte = false, voirPorte = false, bloqueVu = false, phaseVue = "";
+let lots = [];
+const maintenant = () => Date.now() + decalage;
+const esc = t => String(t).replace(/[&<>"]/g, c => "&#" + c.charCodeAt(0) + ";");
+function phase() {
+  if (!D || !D.debut) return "ouvert";
+  if (maintenant() < D.debut || !D.tirage) return "compte";
+  return maintenant() < D.debut + D.tirage.total * D.dureeTour ? "tirage" : "fini";
+}
 async function chargerPublic() {
   try {
-    const r = await fetch(API + "/classement");
-    const d = await r.json();
-    BOITES = d.boites;
-    const tri = classer(d.joueurs);
+    D = await (await fetch(API + "/classement")).json();
+    decalage = D.maintenant - Date.now();
+    BOITES = D.boites;
+    const tri = classer(D.joueurs);
     document.getElementById("public-vide").hidden = tri.length > 0;
     const tb = document.getElementById("public-liste");
     tb.innerHTML = "";
     tri.forEach(ligne => tb.appendChild(ligneClassement(ligne)));
   } catch (e) {}
+  dernier = Date.now();
+  vue();
 }
-document.getElementById("voir-public").addEventListener("click", () => {
-  enPublic = true;
-  document.getElementById("porte").hidden = true;
-  document.getElementById("public").hidden = false;
-  chargerPublic();
+function vue() {
+  const p = phaseVue = phase(), libre = p === "ouvert" || p === "compte", tirage = p === "tirage";
+  const montre = (id, oui) => { document.getElementById(id).hidden = !oui; };
+  montre("tirage", tirage);
+  montre("resultats", p === "fini");
+  montre("appli", connecte && libre);
+  montre("public", (!connecte || p === "fini") && !tirage);
+  montre("verrou", bloqueVu && !connecte && !tirage);
+  montre("porte", voirPorte && !connecte && !bloqueVu && !tirage);
+  montre("bas", !connecte && !voirPorte && !bloqueVu && !tirage);
+  montre("form-reinit", connecte);
+  compteARebours(p);
+  tombola(p);
+  if (tirage) afficherTirage();
+  if (p === "fini") afficherResultats();
+}
+function compteARebours(p) {
+  const el = document.getElementById("compte");
+  el.hidden = p !== "compte";
+  if (p !== "compte") return;
+  const s = Math.max(0, Math.ceil((D.debut - maintenant()) / 1000));
+  el.textContent = s ? `Tombola fermée · tirage dans ${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}` : "Le tirage commence…";
+}
+
+// Prizes, for members, until the tombola is closed.
+function tombola(p) {
+  const n = lots.length, ouvert = p === "ouvert";
+  document.getElementById("tombola-ouverte").hidden = !ouvert;
+  document.getElementById("tombola-info").textContent = !ouvert
+    ? `Tombola fermée : ${n} lot${n > 1 ? "s" : ""} à gagner, tirage à ${new Date(D.debut - decalage).toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" })}.`
+    : n ? `${n} lot${n > 1 ? "s" : ""} : les ${2 * n} meilleurs du classement (ex æquo compris) entrent dans la roue.` : "Aucun lot pour l'instant.";
+  const ul = document.getElementById("lots-liste");
+  ul.innerHTML = "";
+  lots.forEach(l => {
+    const li = document.createElement("li");
+    li.textContent = l.nom;
+    if (ouvert) {
+      const b = document.createElement("button");
+      b.type = "button"; b.textContent = "retirer";
+      b.addEventListener("click", () => lotsApi({ method: "DELETE" }, "/" + l.id));
+      li.appendChild(b);
+    }
+    ul.appendChild(li);
+  });
+}
+async function lotsApi(options, fin = "") {
+  const info = document.getElementById("erreur-tombola");
+  try { lots = await api("/lots" + fin, options); info.textContent = ""; }
+  catch (e) { info.textContent = e.status === 410 ? "La tombola est fermée." : e.status === 400 ? "Nom de lot invalide." : e.message; }
+  tombola(phase());
+  return !info.textContent;
+}
+document.getElementById("form-lot").addEventListener("submit", async ev => {
+  ev.preventDefault();
+  const champ = document.getElementById("lot-nom");
+  if (await lotsApi({ method: "POST", body: JSON.stringify({ nom: champ.value }) })) champ.value = "";
 });
-document.getElementById("quitter-public").addEventListener("click", () => {
-  enPublic = false;
-  document.getElementById("public").hidden = true;
-  document.getElementById("porte").hidden = false;
+document.getElementById("form-fermer").addEventListener("submit", async ev => {
+  ev.preventDefault();
+  const champ = document.getElementById("fermer-code"), info = document.getElementById("erreur-tombola");
+  if (!confirm(`Fermer la tombola ? Le tirage des ${lots.length} lots commencera dans 5 minutes, sur tous les écrans.`)) return;
+  try { await api("/fermer", { method: "POST", headers: { "X-Journal": champ.value.trim() } }); champ.value = ""; info.textContent = ""; await chargerPublic(); }
+  catch (e) { info.textContent = e.status === 403 ? "Code du journal incorrect." : e.status === 400 ? "Ajoute au moins un lot avant de fermer." : e.message; }
 });
+
+// The draw: one round per prize. The wheel picks a winner among those left, then the slot reel picks a prize among those left.
+const calme = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const COULEURS = ["#9cc58a", "#f5b324", "#a9c9e2", "#f3e4cf"];
+let tourVu = "";
+function afficherTirage() {
+  const t = D.tirage, i = t.tours.length - 1;
+  if (i < 0 || tourVu === D.debut + ":" + i) return;
+  tourVu = D.debut + ":" + i;
+  const x = t.tours[i], avant = t.tours.slice(0, i);
+  const noms = t.candidats.map((n, k) => ({ n, k })).filter(c => !avant.some(a => a.indice === c.k));
+  const prix = t.lots.map((n, k) => ({ n, k })).filter(c => !avant.some(a => a.lotIndice === c.k));
+  const p = noms.findIndex(c => c.k === x.indice), q = prix.findIndex(c => c.k === x.lotIndice);
+  document.getElementById("tirage-titre").textContent = `Tirage au sort · lot ${i + 1} sur ${t.total}`;
+  // Late arrivals jump straight to where everyone else is.
+  const ecoule = calme ? 1e9 : Math.max(0, maintenant() - (D.debut + i * D.dureeTour));
+
+  const svg = document.getElementById("roue"), seg = 360 / noms.length, R = 98;
+  const pt = a => `${(R * Math.sin(a * Math.PI / 180)).toFixed(2)} ${(-R * Math.cos(a * Math.PI / 180)).toFixed(2)}`;
+  svg.innerHTML = noms.map((c, k) => {
+    const a = k * seg, fond = COULEURS[k && k === noms.length - 1 && k % 4 === 0 ? 1 : k % 4];
+    const part = noms.length === 1 ? `<circle r="${R}" fill="${fond}"/>` : `<path d="M0 0L${pt(a)}A${R} ${R} 0 0 1 ${pt(a + seg)}Z" fill="${fond}" stroke="#fff" stroke-width=".6"/>`;
+    return part + `<text transform="rotate(${a + seg / 2 - 90}) translate(58 0)" text-anchor="middle" dominant-baseline="middle"${noms.length > 16 ? ' style="font-size:5px"' : ""}>${esc(c.n)}</text>`;
+  }).join("");
+  svg.getAnimations().forEach(a => a.cancel());
+  const roue = svg.animate([{ transform: "rotate(0deg)" }, { transform: `rotate(${360 * 6 - (p + .5) * seg}deg)` }],
+    { duration: 6500, easing: "cubic-bezier(.12,.6,.15,1)", fill: "forwards" });
+  roue.currentTime = Math.min(ecoule, 6500);
+
+  const bande = document.getElementById("bande"), tours = calme ? 0 : 14;
+  bande.replaceChildren(...Array.from({ length: tours * prix.length + q + 1 }, (_, k) => {
+    const d = document.createElement("div"); d.textContent = prix[k % prix.length].n; return d;
+  }));
+  bande.getAnimations().forEach(a => a.cancel());
+  const slot = bande.animate([{ transform: "translateY(0)" }, { transform: `translateY(${-(tours * prix.length + q) * 72}px)` }],
+    { duration: 3500, delay: 7000, easing: "cubic-bezier(.2,.7,.25,1)", fill: "both" });
+  slot.currentTime = Math.min(ecoule, 10500);
+
+  const g = document.getElementById("gagnant"), l = document.getElementById("lot-gagne"), cle = tourVu;
+  g.textContent = l.textContent = "";
+  roue.finished.then(() => { if (tourVu === cle) g.textContent = x.nom; });
+  slot.finished.then(() => { if (tourVu === cle) l.textContent = x.lot; });
+  document.getElementById("deja").innerHTML = avant.map(a => `<li><strong>${esc(a.nom)}</strong> · ${esc(a.lot)}</li>`).join("");
+}
+
+// When every prize is drawn, everyone sees who won what; members also see the addresses.
+let resultatsVus = "";
+async function afficherResultats() {
+  const cle = D.debut + ":" + connecte;
+  if (resultatsVus === cle) return;
+  resultatsVus = cle;
+  let tours = D.tirage.tours;
+  if (connecte) try { tours = (await api("/tirage")).tours; } catch (e) {}
+  document.getElementById("resultats-liste").innerHTML = tours.length
+    ? tours.map(x => `<li><strong>${esc(x.nom)}</strong> · ${esc(x.lot)}${x.email ? `<div class="etat">${esc(x.email)}</div>` : ""}</li>`).join("")
+    : "<li>Personne n'avait terminé sa partie.</li>";
+}
+document.getElementById("form-reinit").addEventListener("submit", async ev => {
+  ev.preventDefault();
+  const champ = document.getElementById("reinit-code"), info = document.getElementById("erreur-reinit");
+  if (!confirm("Tout effacer (participants, scores, lots et tirage) et revenir au début ?")) return;
+  try { await api("/reinitialiser", { method: "POST", headers: { "X-Journal": champ.value.trim() } }); }
+  catch (e) { info.textContent = e.status === 403 ? "Code du journal incorrect." : e.message; return; }
+  champ.value = ""; info.textContent = ""; joueurs = []; lots = []; choisi = null;
+  await chargerPublic(); await charger();
+});
+
+document.getElementById("se-connecter").addEventListener("click", () => { voirPorte = true; vue(); document.getElementById("moi").focus(); });
+document.getElementById("retour").addEventListener("click", () => { voirPorte = false; document.getElementById("erreur-mdp").textContent = ""; vue(); });
 document.getElementById("journal").addEventListener("toggle", () => chargerJournal().catch(erreur));
 document.getElementById("form-journal").addEventListener("submit", ev => {
   ev.preventDefault();
@@ -428,7 +619,8 @@ document.getElementById("form-journal").addEventListener("submit", ev => {
   chargerJournal().catch(erreur);
 });
 async function charger() {
-  try { regles((await api("/reglages")).boites); joueurs = await api("/joueurs"); afficherTout(); erreur(); await chargerJournal(); }
+  dernierMembres = Date.now();
+  try { regles((await api("/reglages")).boites); joueurs = await api("/joueurs"); lots = await api("/lots"); afficherTout(); tombola(phase()); erreur(); await chargerJournal(); }
   catch (e) { if (e.message === "mdp") return deconnecter(); if (e.message !== "bloque") erreur(e); }
 }
 
@@ -498,20 +690,20 @@ document.getElementById("export").addEventListener("click", () => {
 });
 
 function deconnecter(message) {
-  mdp = ""; moi = ""; organisateur = false;
+  mdp = ""; moi = ""; organisateur = false; connecte = false; bloqueVu = false;
   codeJournal = "";
   try { sessionStorage.removeItem("eco-mdp"); sessionStorage.removeItem("eco-moi"); sessionStorage.removeItem("eco-journal"); } catch (e) {}
   document.getElementById("journal-liste").innerHTML = "";
   document.getElementById("membres").hidden = true;
-  document.getElementById("appli").hidden = true;
-  document.getElementById("verrou").hidden = true;
-  document.getElementById("porte").hidden = false;
+  voirPorte = !!message;
   document.getElementById("erreur-mdp").textContent = message || "";
+  vue();
 }
+// The lock only closes the member area: the leaderboard stays visible.
 function bloquer() {
   deconnecter();
-  document.getElementById("porte").hidden = true;
-  document.getElementById("verrou").hidden = false;
+  bloqueVu = true;
+  vue();
 }
 document.getElementById("form-verrou").addEventListener("submit", async ev => {
   ev.preventDefault();
@@ -538,15 +730,23 @@ document.getElementById("form-mdp").addEventListener("submit", async ev => {
     if (/^\d{12}$/.test(mdp)) codeJournal = mdp;
     try { sessionStorage.setItem("eco-mdp", mdp); sessionStorage.setItem("eco-moi", moi); if (codeJournal) sessionStorage.setItem("eco-journal", codeJournal); } catch (e) {}
     document.getElementById("mdp").value = "";
-  } catch (e) { if (e.message !== "bloque") deconnecter(e.message === "mdp" ? "Prénom ou mot de passe incorrect." : e.message); }
+  } catch (e) {
+    if (e.message === "bloque") return;
+    if (e.message !== "mdp") return deconnecter(e.message);
+    // The server locks the member area after 8 misses in a minute; warn before that.
+    let ratees = 1;
+    try { ratees += Number(sessionStorage.getItem("eco-ratees") || 0); sessionStorage.setItem("eco-ratees", ratees); } catch (x) {}
+    deconnecter("Prénom ou mot de passe incorrect." + (ratees >= 2 ? " Se tromper encore quelques fois bloquera l'appareil." : ""));
+  }
 });
 async function entrer() {
   const qui = await api("/moi");
   organisateur = qui.organisateur;
+  connecte = true; voirPorte = false;
+  try { sessionStorage.removeItem("eco-ratees"); } catch (e) {}
   document.getElementById("qui").textContent = qui.prenom;
   document.getElementById("reglages").hidden = !organisateur;
-  document.getElementById("porte").hidden = true;
-  document.getElementById("appli").hidden = false;
+  vue();
   await charger();
 }
 document.getElementById("sortir").addEventListener("click", () => deconnecter());
@@ -564,8 +764,17 @@ document.getElementById("form-reglages").addEventListener("submit", async ev => 
   else info.textContent = r.status === 403 ? "Code incorrect." : r.status === 429 ? "Trop d'essais, attends une minute." : "Nombre invalide (entre 1 et 100).";
 });
 
-// Other phones may be scoring too: refresh the list every 10 s.
-setInterval(() => { if (document.hidden) return; if (mdp) charger(); else if (enPublic) chargerPublic(); }, 10000);
+// Other phones may be scoring too: refresh every 10 s, and right on time for each round of the draw.
+setInterval(() => {
+  if (document.hidden) return;
+  const p = phase();
+  const prochain = p === "compte" || p === "tirage" ? D.debut + (D.tirage ? D.tirage.tours.length : 0) * D.dureeTour : Infinity;
+  if ((maintenant() >= prochain && Date.now() - dernier > 700) || Date.now() - dernier >= 10000) chargerPublic();
+  else if (p !== phaseVue) vue();
+  else compteARebours(p);
+  if (connecte && (p === "ouvert" || p === "compte") && Date.now() - dernierMembres >= 10000) charger();
+}, 250);
+chargerPublic();
 if (mdp && moi) entrer().catch(e => { if (e.message !== "bloque") deconnecter(e.message === "mdp" ? "" : e.message); });
 </script>
 </body>
