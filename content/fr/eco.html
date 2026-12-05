@@ -44,6 +44,8 @@ input:focus { outline: none; border-bottom-color: #24452f; }
 input::placeholder { color: rgba(27,18,9,.7); }
 .ligne { display: flex; gap: 14px; flex-wrap: wrap; align-items: flex-end; }
 .ligne > input { flex: 1 1 140px; }
+.adresse { flex: 1 1 260px; display: flex; align-items: flex-end; gap: 4px; }
+.adresse span { font-weight: 700; padding-bottom: .5rem; }
 button { font: inherit; cursor: pointer; border: 0; color: inherit; background: none; }
 button:disabled { opacity: .35; cursor: default; }
 button:focus-visible, input:focus-visible, summary:focus-visible { outline: 3px solid var(--bleu); outline-offset: 3px; }
@@ -173,8 +175,7 @@ tr[data-id] { cursor: pointer; }
     <section class="carte">
       <h2>Ajouter un participant</h2>
       <form id="form-ajout" class="ligne">
-        <input id="prenom" placeholder="Prénom" autocomplete="off" maxlength="60" required>
-        <input id="nom" placeholder="Nom" autocomplete="off" maxlength="60" required>
+        <label class="adresse"><input id="email" placeholder="prenom.nom" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="64" aria-label="Adresse e-mail EPF, avant @epfedu.fr" required><span>@epfedu.fr</span></label>
         <button type="submit" class="feuille">Ajouter</button>
       </form>
     </section>
@@ -221,7 +222,11 @@ async function api(chemin, options = {}) {
   if (r.status === 401) throw new Error("mdp");
   if (r.status === 423) { bloquer(); throw new Error("bloque"); }
   if (r.status === 429) throw new Error("Trop d'essais, attends une minute.");
-  if (!r.ok) throw new Error("Le serveur a refusé (" + r.status + ").");
+  if (!r.ok) {
+    const e = new Error("Le serveur a refusé (" + r.status + ").");
+    e.status = r.status; e.data = await r.json().catch(() => ({}));
+    throw e;
+  }
   return r.json();
 }
 
@@ -251,6 +256,27 @@ function symbole(l, i) {
   return n === 0 ? "-" : String(n);
 }
 const nbCases = l => (l[0] === BOITES || l[0] + l[1] === BOITES ? 3 : 2);
+// Members see the full address; the public leaderboard gets a "Prenom Nom" built by the server.
+const pseudo = j => j.email || j.nom;
+
+// Ranking: only finished games get a rank; equal scores share it (1, 1, 3) and are marked ex æquo.
+function classer(liste) {
+  const finis = liste.filter(j => fini(j.lancers)).sort((a, b) => score(b.lancers) - score(a.lancers) || (a.id || 0) - (b.id || 0));
+  return finis.map(j => ({
+    j,
+    rang: 1 + finis.filter(x => score(x.lancers) > score(j.lancers)).length,
+    exaequo: finis.some(x => x !== j && score(x.lancers) === score(j.lancers)),
+  })).concat(liste.filter(j => !fini(j.lancers)).map(j => ({ j, rang: null, exaequo: false })));
+}
+function ligneClassement({ j, rang, exaequo }) {
+  const tr = document.createElement("tr");
+  tr.innerHTML = `<td class="rang"></td><td></td><td class="score">${score(j.lancers)}</td>`;
+  tr.children[0].textContent = rang ?? "";
+  tr.children[1].textContent = pseudo(j);
+  const note = exaequo ? "ex æquo" : rang ? "" : j.lancers.length ? "en cours" : "pas encore passé";
+  if (note) tr.children[1].insertAdjacentHTML("beforeend", `<div class="etat">${note}</div>`);
+  return tr;
+}
 
 function afficherJeu() {
   const j = joueurs.find(x => x.id === choisi);
@@ -258,7 +284,7 @@ function afficherJeu() {
   document.getElementById("supprimer").hidden = !j;
   if (!j) return;
   const l = j.lancers;
-  document.getElementById("jeu-nom").textContent = `${j.prenom} ${j.nom}`;
+  document.getElementById("jeu-nom").textContent = pseudo(j);
   document.getElementById("jeu-score").textContent = score(l);
   const n = nbCases(l);
   document.getElementById("cases").innerHTML = Array.from({ length: n }, (_, i) =>
@@ -283,18 +309,15 @@ function afficherJeu() {
 }
 
 function afficherListe() {
-  const tri = [...joueurs].sort((a, b) => score(b.lancers) - score(a.lancers) || a.id - b.id);
+  const tri = classer(joueurs);
   document.getElementById("vide").hidden = tri.length > 0;
   const tb = document.getElementById("liste");
   tb.innerHTML = "";
-  tri.forEach((j, i) => {
-    const tr = document.createElement("tr");
+  tri.forEach(ligne => {
+    const j = ligne.j;
+    const tr = ligneClassement(ligne);
     tr.dataset.id = j.id;
     if (j.id === choisi) tr.className = "choisi";
-    const etat = fini(j.lancers) ? "" : `<div class="etat">${j.lancers.length ? "en cours" : "pas encore passé"}</div>`;
-    tr.innerHTML = `<td class="rang">${i + 1}</td><td></td><td class="score">${score(j.lancers)}</td>`;
-    tr.children[1].textContent = `${j.prenom} ${j.nom}`;
-    tr.children[1].insertAdjacentHTML("beforeend", etat);
     const par = document.createElement("div");
     par.className = "etat";
     par.textContent = [j.ajoute_par && "ajouté par " + j.ajoute_par, j.note_par && "noté par " + j.note_par].filter(Boolean).join(", ");
@@ -373,16 +396,12 @@ async function chargerPublic() {
   try {
     const r = await fetch(API + "/classement");
     const d = await r.json();
-    const tri = d.joueurs.sort((a, b) => score(b.lancers) - score(a.lancers));
+    BOITES = d.boites;
+    const tri = classer(d.joueurs);
     document.getElementById("public-vide").hidden = tri.length > 0;
     const tb = document.getElementById("public-liste");
     tb.innerHTML = "";
-    tri.forEach((j, i) => {
-      const tr = document.createElement("tr");
-      tr.innerHTML = `<td class="rang">${i + 1}</td><td></td><td class="score">${score(j.lancers)}</td>`;
-      tr.children[1].textContent = `${j.prenom} ${j.nom}`;
-      tb.appendChild(tr);
-    });
+    tri.forEach(ligne => tb.appendChild(ligneClassement(ligne)));
   } catch (e) {}
 }
 document.getElementById("voir-public").addEventListener("click", () => {
@@ -409,14 +428,22 @@ async function charger() {
   catch (e) { if (e.message === "mdp") return deconnecter(); if (e.message !== "bloque") erreur(e); }
 }
 
+// Sends j's throws; the server refuses if another phone changed them meanwhile, and we show its version.
+async function envoyer(j, avant) {
+  try { await api("/joueurs/" + j.id, { method: "PUT", body: JSON.stringify({ lancers: j.lancers, avant }) }); erreur(); }
+  catch (e) {
+    j.lancers = e.status === 409 && e.data.lancers ? e.data.lancers : avant;
+    afficherTout();
+    erreur(e.status === 409 ? new Error("Quelqu'un d'autre a noté ce participant en même temps : voici ses lancers à jour, vérifie avant de continuer.") : e);
+  }
+}
 async function lancer(k) {
   const j = joueurs.find(x => x.id === choisi);
   if (!j || fini(j.lancers)) return;
   const avant = j.lancers;
   j.lancers = [...avant, k];
   afficherTout();
-  try { await api("/joueurs/" + j.id, { method: "PUT", body: JSON.stringify({ lancers: j.lancers }) }); erreur(); }
-  catch (e) { j.lancers = avant; afficherTout(); erreur(e); }
+  await envoyer(j, avant);
 }
 
 document.getElementById("annuler").addEventListener("click", async () => {
@@ -425,16 +452,25 @@ document.getElementById("annuler").addEventListener("click", async () => {
   const avant = j.lancers;
   j.lancers = avant.slice(0, -1);
   afficherTout();
-  try { await api("/joueurs/" + j.id, { method: "PUT", body: JSON.stringify({ lancers: j.lancers }) }); erreur(); }
-  catch (e) { j.lancers = avant; afficherTout(); erreur(e); }
+  await envoyer(j, avant);
 });
 
 document.getElementById("form-ajout").addEventListener("submit", async ev => {
   ev.preventDefault();
-  const prenom = document.getElementById("prenom"), nom = document.getElementById("nom");
+  const champ = document.getElementById("email");
+  const envoi = remplacer => api("/joueurs", { method: "POST", body: JSON.stringify({ email: champ.value, remplacer }) });
   try {
-    const j = await api("/joueurs", { method: "POST", body: JSON.stringify({ prenom: prenom.value, nom: nom.value }) });
-    joueurs.push(j); choisi = j.id; prenom.value = ""; nom.value = "";
+    let j;
+    try { j = await envoi(false); }
+    catch (e) {
+      if (e.status === 400) throw new Error("Adresse invalide : juste ce qui vient avant @epfedu.fr, par exemple prenom.nom.");
+      if (e.status !== 409) throw e;
+      // One game per address: replaying wipes the previous score, only if confirmed.
+      const ancien = score(e.data.lancers || []);
+      if (!confirm(`${champ.value.trim().toLowerCase().replace("@epfedu.fr", "")} a déjà joué (score ${ancien}). Effacer ce score pour une nouvelle partie ?`)) { choisi = e.data.id; afficherTout(); return; }
+      j = await envoi(true);
+    }
+    joueurs = joueurs.filter(x => x.id !== j.id).concat(j); choisi = j.id; champ.value = "";
     afficherTout(); erreur();
     document.getElementById("jeu").scrollIntoView({ behavior: "smooth", block: "start" });
   } catch (e) { erreur(e); }
@@ -442,16 +478,15 @@ document.getElementById("form-ajout").addEventListener("submit", async ev => {
 
 document.getElementById("supprimer").addEventListener("click", async () => {
   const j = joueurs.find(x => x.id === choisi);
-  if (!j || !confirm(`Supprimer ${j.prenom} ${j.nom} et son score ?`)) return;
+  if (!j || !confirm(`Supprimer ${j.email} et son score ?`)) return;
   try { await api("/joueurs/" + j.id, { method: "DELETE" }); joueurs = joueurs.filter(x => x !== j); choisi = null; afficherTout(); erreur(); }
   catch (e) { erreur(e); }
 });
 
 document.getElementById("export").addEventListener("click", () => {
   const cel = s => `"${String(s).replace(/"/g, '""')}"`;
-  const lignes = [["Rang", "Prénom", "Nom", "Lancers", "Score"]].concat(
-    [...joueurs].sort((a, b) => score(b.lancers) - score(a.lancers) || a.id - b.id)
-      .map((j, i) => [i + 1, j.prenom, j.nom, j.lancers.join(" "), score(j.lancers)]));
+  const lignes = [["Rang", "Ex aequo", "Adresse", "Lancers", "Score", "Terminé"]].concat(
+    classer(joueurs).map(({ j, rang, exaequo }) => [rang ?? "", exaequo ? "oui" : "", j.email, j.lancers.join(" "), score(j.lancers), fini(j.lancers) ? "oui" : "non"]));
   const blob = new Blob(["﻿" + lignes.map(l => l.map(cel).join(";")).join("\r\n")], { type: "text/csv" });
   const a = document.createElement("a");
   a.href = URL.createObjectURL(blob); a.download = "chamboule-tout-ecolophi.csv"; a.click();
