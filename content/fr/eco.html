@@ -554,7 +554,7 @@ function afficherTirage() {
   const noms = t.candidats.map((n, k) => ({ n, k })).filter(c => !avant.some(a => a.indice === c.k));
   const prix = t.lots.map((n, k) => ({ n, k })).filter(c => !avant.some(a => a.lotIndice === c.k));
   const p = noms.findIndex(c => c.k === x.indice), q = prix.findIndex(c => c.k === x.lotIndice);
-  document.getElementById("tirage-titre").textContent = `Tirage au sort · lot ${i + 1} sur ${t.total}`;
+  document.getElementById("tirage-titre").textContent = `Tirage au sort ; lot ${i + 1} sur ${t.total}`;
   // Late arrivals jump straight to where everyone else is.
   const ecoule = calme ? 1e9 : Math.max(0, maintenant() - (D.debut + i * D.dureeTour));
 
@@ -583,7 +583,7 @@ function afficherTirage() {
   g.textContent = l.textContent = "";
   roue.finished.then(() => { if (tourVu === cle) g.textContent = x.nom; });
   slot.finished.then(() => { if (tourVu === cle) l.textContent = x.lot; });
-  document.getElementById("deja").innerHTML = avant.map(a => `<li><strong>${esc(a.nom)}</strong> · ${esc(a.lot)}</li>`).join("");
+  document.getElementById("deja").innerHTML = avant.map(a => `<li><strong>${esc(a.nom)}</strong> ; ${esc(a.lot)}</li>`).join("");
 }
 
 // When every prize is drawn, everyone sees who won what; members also see the addresses.
@@ -595,7 +595,7 @@ async function afficherResultats() {
   let tours = D.tirage.tours;
   if (connecte) try { tours = (await api("/tirage")).tours; } catch (e) {}
   document.getElementById("resultats-liste").innerHTML = tours.length
-    ? tours.map(x => `<li><strong>${esc(x.nom)}</strong> · ${esc(x.lot)}${x.email ? `<div class="etat">${esc(x.email)}</div>` : ""}</li>`).join("")
+    ? tours.map(x => `<li><strong>${esc(x.nom)}</strong> ; ${esc(x.lot)}${x.email ? `<div class="etat">${esc(x.email)}</div>` : ""}</li>`).join("")
     : "<li>Personne n'avait terminé sa partie.</li>";
 }
 document.getElementById("form-reinit").addEventListener("submit", async ev => {
