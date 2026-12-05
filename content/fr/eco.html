@@ -91,7 +91,7 @@ tr[data-id] { cursor: pointer; }
 .journal time { font-weight: 700; margin-right: .4em; }
 .actions { display: flex; gap: 16px; flex-wrap: wrap; margin-top: 16px; align-items: center; }
 .petit { font-size: .9rem; color: #1b1209; margin: 8px 0 0; }
-.compte { position: sticky; top: 0; z-index: 5; margin: 0; padding: .6rem 1rem; text-align: center; font-weight: 800; color: #fff; background: #b3261e; box-shadow: 0 3px 10px rgba(0,0,0,.3); }
+.compte { position: fixed; top: 0; left: 0; right: 0; z-index: 5; margin: 0; padding: .6rem 1rem; text-align: center; font-weight: 800; color: #fff; background: #b3261e; box-shadow: 0 3px 10px rgba(0,0,0,.3); }
 .bas { justify-content: center; margin-top: 0; }
 /* Draw board: wheel of names on the left, slot reel of prizes on the right. */
 .plateau { left: 50%; width: min(94vw, 900px); translate: -50% 0; text-align: center; }
@@ -419,7 +419,7 @@ async function chargerJournal() {
     const li = document.createElement("li");
     li.innerHTML = "<time></time>";
     li.firstChild.textContent = new Date(l.quand).toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" });
-    li.append(`${l.qui} · ${l.action} · ${l.detail}`);
+    li.append(`${l.qui} ; ${l.action} ; ${l.detail}`);
     ul.appendChild(li);
   });
   if (organisateur) await membres();
@@ -498,7 +498,7 @@ function compteARebours(p) {
   el.hidden = p !== "compte";
   if (p !== "compte") return;
   const s = Math.max(0, Math.ceil((D.debut - maintenant()) / 1000));
-  el.textContent = s ? `Tombola fermée · tirage dans ${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}` : "Le tirage commence…";
+  el.textContent = s ? `Tombola fermée ; tirage dans ${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}` : "Le tirage commence…";
 }
 
 // Prizes, for members, until the tombola is closed.
