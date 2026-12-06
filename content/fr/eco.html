@@ -551,7 +551,9 @@ function afficherTirage() {
   if (i < 0 || tourVu === D.debut + ":" + i) return;
   tourVu = D.debut + ":" + i;
   const x = t.tours[i], avant = t.tours.slice(0, i);
-  const noms = t.candidats.map((n, k) => ({ n, k })).filter(c => !avant.some(a => a.indice === c.k));
+  // More prizes than names: once everyone has won, the wheel refills with all of them (same rule as the server).
+  const cycle = avant.slice(i - i % t.candidats.length);
+  const noms = t.candidats.map((n, k) => ({ n, k })).filter(c => !cycle.some(a => a.indice === c.k));
   const prix = t.lots.map((n, k) => ({ n, k })).filter(c => !avant.some(a => a.lotIndice === c.k));
   const p = noms.findIndex(c => c.k === x.indice), q = prix.findIndex(c => c.k === x.lotIndice);
   document.getElementById("tirage-titre").textContent = `Tirage au sort ; lot ${i + 1} sur ${t.total}`;
