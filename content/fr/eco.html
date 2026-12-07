@@ -256,10 +256,6 @@ tr[data-id] { cursor: pointer; }
       <p class="petit" id="tombola-info"></p>
       <ul class="liste-lots" id="lots-liste"></ul>
       <div id="tombola-ouverte">
-        <form id="form-lot" class="ligne" style="margin-top:10px">
-          <input id="lot-nom" autocomplete="off" maxlength="80" placeholder="Nom du lot" aria-label="Nom du lot" required>
-          <button type="submit" class="feuille">Ajouter un lot</button>
-        </form>
         <form id="form-fermer" class="ligne" style="margin-top:18px">
           <input id="fermer-code" type="password" inputmode="numeric" autocomplete="off" placeholder="Code du journal (12 chiffres)" aria-label="Code du journal" required>
           <button type="submit" class="etiquette">Fermer la tombola</button>
@@ -398,7 +394,7 @@ function regles(n) {
   document.getElementById("n-max").textContent = 3 * n;
   document.getElementById("boites").placeholder = `Nombre de boîtes (${n})`;
 }
-let organisateur = false;
+let organisateur = false, gardien = false; // gardien: Ruben, Matteo, Corentin, the only ones allowed to use the 12-digit code
 let codeJournal = "";
 try { codeJournal = sessionStorage.getItem("eco-journal") || ""; } catch (e) {}
 async function chargerJournal() {
@@ -487,7 +483,7 @@ function vue() {
   montre("verrou", bloqueVu && !connecte && !tirage);
   montre("porte", voirPorte && !connecte && !bloqueVu && !tirage);
   montre("bas", !connecte && !voirPorte && !bloqueVu && !tirage);
-  montre("form-reinit", connecte);
+  montre("form-reinit", connecte && gardien);
   compteARebours(p);
   tombola(p);
   if (tirage) afficherTirage();
@@ -504,7 +500,7 @@ function compteARebours(p) {
 // Prizes, for members, until the tombola is closed.
 function tombola(p) {
   const n = lots.length, ouvert = p === "ouvert";
-  document.getElementById("tombola-ouverte").hidden = !ouvert;
+  document.getElementById("tombola-ouverte").hidden = !ouvert || !gardien;
   document.getElementById("tombola-info").textContent = !ouvert
     ? `Tombola fermée : ${n} lot${n > 1 ? "s" : ""} à gagner, tirage à ${new Date(D.debut - decalage).toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" })}.`
     : n ? `${n} lot${n > 1 ? "s" : ""} : les ${2 * n} meilleurs du classement (ex æquo compris) entrent dans la roue.` : "Aucun lot pour l'instant.";
@@ -513,27 +509,9 @@ function tombola(p) {
   lots.forEach(l => {
     const li = document.createElement("li");
     li.textContent = l.nom;
-    if (ouvert) {
-      const b = document.createElement("button");
-      b.type = "button"; b.textContent = "retirer";
-      b.addEventListener("click", () => lotsApi({ method: "DELETE" }, "/" + l.id));
-      li.appendChild(b);
-    }
     ul.appendChild(li);
   });
 }
-async function lotsApi(options, fin = "") {
-  const info = document.getElementById("erreur-tombola");
-  try { lots = await api("/lots" + fin, options); info.textContent = ""; }
-  catch (e) { info.textContent = e.status === 410 ? "La tombola est fermée." : e.status === 400 ? "Nom de lot invalide." : e.message; }
-  tombola(phase());
-  return !info.textContent;
-}
-document.getElementById("form-lot").addEventListener("submit", async ev => {
-  ev.preventDefault();
-  const champ = document.getElementById("lot-nom");
-  if (await lotsApi({ method: "POST", body: JSON.stringify({ nom: champ.value }) })) champ.value = "";
-});
 document.getElementById("form-fermer").addEventListener("submit", async ev => {
   ev.preventDefault();
   const champ = document.getElementById("fermer-code"), info = document.getElementById("erreur-tombola");
@@ -692,7 +670,7 @@ document.getElementById("export").addEventListener("click", () => {
 });
 
 function deconnecter(message) {
-  mdp = ""; moi = ""; organisateur = false; connecte = false; bloqueVu = false;
+  mdp = ""; moi = ""; organisateur = false; gardien = false; connecte = false; bloqueVu = false;
   codeJournal = "";
   try { sessionStorage.removeItem("eco-mdp"); sessionStorage.removeItem("eco-moi"); sessionStorage.removeItem("eco-journal"); } catch (e) {}
   document.getElementById("journal-liste").innerHTML = "";
@@ -743,11 +721,12 @@ document.getElementById("form-mdp").addEventListener("submit", async ev => {
 });
 async function entrer() {
   const qui = await api("/moi");
-  organisateur = qui.organisateur;
+  organisateur = qui.organisateur; gardien = !!qui.gardien;
   connecte = true; voirPorte = false;
   try { sessionStorage.removeItem("eco-ratees"); } catch (e) {}
   document.getElementById("qui").textContent = qui.prenom;
-  document.getElementById("reglages").hidden = !organisateur;
+  document.getElementById("reglages").hidden = !organisateur && !gardien;
+  document.getElementById("journal").hidden = !gardien;
   vue();
   await charger();
 }
