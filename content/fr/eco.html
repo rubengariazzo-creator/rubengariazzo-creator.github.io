@@ -92,6 +92,12 @@ tr[data-id] { cursor: pointer; }
 .actions { display: flex; gap: 16px; flex-wrap: wrap; margin-top: 16px; align-items: center; }
 .petit { font-size: .9rem; color: #1b1209; margin: 8px 0 0; }
 .compte { position: fixed; top: 0; left: 0; right: 0; z-index: 5; margin: 0; padding: .6rem 1rem; text-align: center; font-weight: 800; color: #fff; background: #b3261e; box-shadow: 0 3px 10px rgba(0,0,0,.3); }
+.colonnes table + table thead { display: none; }
+@media (min-width: 1000px) {
+  #public { left: 50%; width: min(94vw, 1200px); translate: -50% 0; }
+  .colonnes { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px 34px; align-items: start; }
+  .colonnes table:nth-child(-n+3) thead { display: table-header-group; }
+}
 .bas { justify-content: center; margin-top: 0; }
 /* Draw board: wheel of names on the left, slot reel of prizes on the right. */
 .plateau { left: 50%; width: min(94vw, 900px); translate: -50% 0; text-align: center; }
@@ -157,10 +163,7 @@ tr[data-id] { cursor: pointer; }
 
   <section class="carte" id="public">
     <h2>Classement</h2>
-    <table>
-      <thead><tr><th class="rang">#</th><th>Participant</th><th class="score">Score</th></tr></thead>
-      <tbody id="public-liste"></tbody>
-    </table>
+    <div class="colonnes" id="public-liste"></div>
     <p id="public-vide" class="etat">Personne pour l'instant.</p>
   </section>
   <div class="actions bas" id="bas"><button type="button" class="etiquette" id="se-connecter">Se connecter</button></div>
@@ -466,9 +469,15 @@ async function chargerPublic() {
     BOITES = D.boites;
     const tri = classer(D.joueurs);
     document.getElementById("public-vide").hidden = tri.length > 0;
-    const tb = document.getElementById("public-liste");
-    tb.innerHTML = "";
-    tri.forEach(ligne => tb.appendChild(ligneClassement(ligne)));
+    // Blocks of 7: side by side in 3 columns on a computer, one after another on a phone.
+    const blocs = document.getElementById("public-liste");
+    blocs.innerHTML = "";
+    for (let k = 0; k < tri.length; k += 7) {
+      const table = document.createElement("table");
+      table.innerHTML = '<thead><tr><th class="rang">#</th><th>Participant</th><th class="score">Score</th></tr></thead><tbody></tbody>';
+      tri.slice(k, k + 7).forEach(ligne => table.tBodies[0].appendChild(ligneClassement(ligne)));
+      blocs.appendChild(table);
+    }
   } catch (e) {}
   dernier = Date.now();
   vue();
