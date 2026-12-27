@@ -27,6 +27,10 @@ highlights:
     title: "LUMIÈRE, a light on the back of the screen"
     href: /en/projects/lumiere/
     text: "Our P2I project at EPF, run by six of us, with me as project leader. A flat bar lights the desk in white and casts a halo on the wall that follows the image. I coordinated the team, kept the Gantt chart and the budget, did the calculations, the CAD, the drawings and, in Blender, the 55 s presentation animation."
+  - tag: "Thermal"
+    title: "Thermocyclim for cooling without air conditioning"
+    href: /en/projects/thermocyclim/
+    text: "Four of us at EPF designed a way to cool a Haussmann flat in a heatwave with no compressor. A terracotta evaporative module and a heat pipe ceiling tied to the ventilation gain about 8 °C. I proposed the ventilation connection, modelled the system and produced the renders and the 66 s animation in Blender."
   - tag: "Computer science"
     title: "Harvard's CS50x and a Python game"
     text: 'Harvard''s introduction to computer science, which I follow problem after problem on the <a href="/en/projects/cs50x/">CS50x</a> page, and a <a href="/en/projects/drone-rescue-game/">drone rescue game</a> you can play right in the browser.'

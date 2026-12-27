@@ -27,6 +27,10 @@ highlights:
     title: "LUMIÈRE, une lumière au dos de l'écran"
     href: /projets/lumiere/
     text: "Notre projet P2I à l'EPF, mené à six, dont j'étais chef de projet. Une barre plate éclaire le bureau en blanc et pose sur le mur un halo qui suit l'image. J'ai coordonné l'équipe, tenu le Gantt et le budget, fait les calculs, la CAO, les plans et, sous Blender, l'animation de présentation de 55 s."
+  - tag: "Thermique"
+    title: "Thermocyclim pour rafraîchir sans climatiseur"
+    href: /projets/thermocyclim/
+    text: "À quatre à l'EPF, un dispositif pour rafraîchir un appartement haussmannien en canicule, sans compresseur. Un module évaporatif en terre cuite et un faux plafond à caloducs reliés à la VMC font gagner environ 8 °C. J'ai proposé le raccordement à la VMC, modélisé le dispositif et réalisé sous Blender les rendus et l'animation de 66 s."
   - tag: "Informatique"
     title: "CS50x de Harvard et un jeu en Python"
     text: 'Le cours d''introduction à l''informatique de Harvard, que je suis problème après problème sur la page <a href="/projets/cs50x/">CS50x</a>, et un <a href="/projets/jeu-de-drones/">jeu de sauvetage par drones</a> auquel on peut jouer directement dans le navigateur.'
