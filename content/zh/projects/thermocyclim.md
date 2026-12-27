@@ -64,7 +64,8 @@ stlModels:
         grille: [0, 420, 0]
         capot: [0, 600, 0]
         gaines: [0, -400, 0]
-        arrosage: [0, 0, 520]
+        arrosage: [0, 0, 300]
+        pompe: [0, 0, -170]
       colors:
         reservoir: "#2c2a2e"
         eau: "#7fb3d1"
@@ -75,9 +76,10 @@ stlModels:
         capot: "#c9a24a"
         gaines: "#3a3a3e"
         helice: "#d8d4c8"
+        arrosage: "#c07a4a"
+        pompe: "#d4a94e"
       spin:
         helice: 2.5
-        arrosage: "#c07a4a"
   - src: "/assets/models/thermocyclim/plafond.3mf"
     label: "吊顶的一个单元，爆炸图与装配图（拖动可旋转）"
     mode: explode
