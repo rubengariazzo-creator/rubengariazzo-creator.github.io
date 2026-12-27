@@ -1,6 +1,6 @@
 ---
 layout: layouts/project.njk
-order: 12
+order: 2.2
 translationKey: lumiere
 category: "机械设计"
 thumbnail: "assets/img/lumiere/a1.jpg"

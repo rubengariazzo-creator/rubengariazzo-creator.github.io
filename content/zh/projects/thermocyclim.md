@@ -1,6 +1,6 @@
 ---
 layout: layouts/project.njk
-order: 13
+order: 2.1
 translationKey: thermocyclim
 category: "机械设计"
 thumbnail: "assets/img/thermocyclim/vignette.jpg"
