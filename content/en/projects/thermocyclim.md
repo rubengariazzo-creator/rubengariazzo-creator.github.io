@@ -63,7 +63,7 @@ stlModels:
         helice: [0, 270, 0]
         grille: [0, 420, 0]
         capot: [0, 600, 0]
-        gaines: [0, 600, 0]
+        gaines: [0, -400, 0]
         arrosage: [0, 0, 520]
       colors:
         reservoir: "#2c2a2e"
@@ -143,7 +143,7 @@ The concept then changed in nature. Instead of a device blowing cold air, we loo
 
 ## The terracotta module
 
-The module, the size of a stool, holds about fifty terracotta tubes in a brass ring above a black stone tray that serves as the water tank. A small pump lifts the water to a manifold that lets it trickle over the tubes, while hot, dry outdoor air comes down from the false ceiling through one duct, flows around the tubes over their wet side and goes back up, humid, through a second duct. As the water evaporates, it absorbs heat and brings the tubes towards the wet bulb temperature, about 22 °C for air at 41 °C and 20 % humidity. At the back, a fan draws in room air through an open ring and pushes it through the inside of the tubes, over their dry side, and it comes out at around 24 °C without picking up any moisture. That is the whole difference between indirect evaporation and a simple evaporative air cooler, which would humidify the room.
+The module, the size of a stool, holds about fifty terracotta tubes in a brass ring above a black stone tray that serves as the water tank. A small pump lifts the water to a manifold that lets it trickle over the tubes, while hot, dry outdoor air comes down from the false ceiling through one duct, enters the ring, flows between the brass and the tubes over their wet side and goes back up, humid, through a second duct. As the water evaporates, it absorbs heat and brings the tubes towards the wet bulb temperature, about 22 °C for air at 41 °C and 20 % humidity. At the back, a fan draws in room air through an open ring and pushes it through the inside of the tubes, over their dry side, and it comes out at around 24 °C without picking up any moisture. That is the whole difference between indirect evaporation and a simple evaporative air cooler, which would humidify the room.
 
 {% set stlOnly = 0 %}{% include "partials/stl-viewers.njk" %}
 
