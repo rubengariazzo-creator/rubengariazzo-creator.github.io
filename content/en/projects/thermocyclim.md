@@ -103,7 +103,7 @@ cta:
   label: "See the projects"
   href: /en/projects/
 ---
-Thermocyclim is our answer to the "Madeleine" assignment, carried out by four of us at EPF from October to December 2026 with the lecturer Laurent Corio. The system cools a living room during a heatwave without an air conditioner, by pairing an indirect evaporative module in terracotta, standing on the floor, with a false ceiling that collects the room's heat and hands it to the air extracted by the mechanical ventilation (VMC). According to our heat balance, a 12 m² room drops from 32 to about 23.5 °C when it is 41 °C outside.
+Thermocyclim is our answer to the "Madeleine" assignment, carried out by four of us at EPF from October to December 2026 with the lecturer Laurent Corio, and its name blends the three ideas behind it: thermosiphon, cycle and passive air conditioning (climatisation in French). The system cools a living room during a heatwave without an air conditioner, by pairing an indirect evaporative module in terracotta, standing on the floor, with a false ceiling that collects the room's heat and hands it to the air extracted by the mechanical ventilation (VMC). According to our heat balance, a 12 m² room drops from 32 to about 23.5 °C when it is 41 °C outside.
 
 The animation at the top of the page lasts 66 s: it starts at the facade, enters the living room, opens the module in section to show its two air circuits, then rises into the false ceiling up to the exchangers on the ventilation duct.
 
@@ -163,4 +163,4 @@ The most useful result lies elsewhere. The panels could absorb 132 W/K, but the 
 
 ## Limits and next steps
 
-Thermocyclim is a study, with no prototype. The model leaves out gains through the windows and heat from appliances and occupants, which would raise the equilibrium temperature a little, and the module's exchange efficiency is assumed rather than measured. The next steps would be to build a module to measure its real efficiency and water use, check the fan noise, cost the installation and consider several modules or stronger ventilation for large rooms. As I write, the project has not been graded yet, and the full report, in French, is in the documents below.
+Thermocyclim is a study, with no prototype. The model leaves out gains through the windows and heat from appliances and occupants, which would raise the equilibrium temperature a little, and the module's exchange efficiency is assumed rather than measured. The next steps would be to build a module to measure its real efficiency and water use, check the fan noise, cost the installation and consider several modules or stronger ventilation for large rooms. The full report, in French, is in the documents below.

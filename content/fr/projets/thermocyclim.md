@@ -103,7 +103,7 @@ cta:
   label: "Voir les projets"
   href: /projets/
 ---
-Thermocyclim est notre réponse au TP « Madeleine », mené à quatre à l'EPF d'octobre à décembre 2026 avec l'intervenant Laurent Corio. Le dispositif rafraîchit une pièce de vie en canicule sans climatiseur, en associant un module évaporatif indirect en terre cuite, posé au sol, à un faux plafond qui capte la chaleur de la pièce et la confie à l'air extrait par la VMC. D'après notre bilan thermique, une pièce de 12 m² descend de 32 à environ 23,5 °C quand il fait 41 °C dehors.
+Thermocyclim est notre réponse au TP « Madeleine », mené à quatre à l'EPF d'octobre à décembre 2026 avec l'intervenant Laurent Corio, et son nom contracte les trois idées qui le fondent : thermosiphon, cycle et climatisation passive. Le dispositif rafraîchit une pièce de vie en canicule sans climatiseur, en associant un module évaporatif indirect en terre cuite, posé au sol, à un faux plafond qui capte la chaleur de la pièce et la confie à l'air extrait par la VMC. D'après notre bilan thermique, une pièce de 12 m² descend de 32 à environ 23,5 °C quand il fait 41 °C dehors.
 
 L'animation en tête de page dure 66 s : elle part de la façade, entre dans le séjour, ouvre le module en coupe pour montrer ses deux circuits d'air, puis monte dans le faux plafond jusqu'aux échangeurs placés sur le conduit de la VMC.
 
@@ -163,4 +163,4 @@ Le résultat le plus utile est ailleurs. Les dalles pourraient absorber 132 W/K,
 
 ## Limites et suites
 
-Thermocyclim est une étude, sans prototype. Le modèle néglige les apports par les fenêtres ainsi que la chaleur des appareils et des occupants, qui remonteraient un peu la température d'équilibre, et l'efficacité d'échange du module est supposée plutôt que mesurée. Il faudrait fabriquer un module pour mesurer son efficacité réelle et sa consommation d'eau, vérifier le bruit du ventilateur, chiffrer l'installation et envisager plusieurs modules ou une VMC plus puissante pour les grandes pièces. Au moment où j'écris, le projet n'est pas encore noté, et le compte rendu complet est dans les documents ci-dessous.
+Thermocyclim est une étude, sans prototype. Le modèle néglige les apports par les fenêtres ainsi que la chaleur des appareils et des occupants, qui remonteraient un peu la température d'équilibre, et l'efficacité d'échange du module est supposée plutôt que mesurée. Il faudrait fabriquer un module pour mesurer son efficacité réelle et sa consommation d'eau, vérifier le bruit du ventilateur, chiffrer l'installation et envisager plusieurs modules ou une VMC plus puissante pour les grandes pièces. Le compte rendu complet est dans les documents ci-dessous.
