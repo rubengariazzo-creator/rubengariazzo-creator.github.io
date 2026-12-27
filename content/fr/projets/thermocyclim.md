@@ -60,8 +60,10 @@ stlModels:
         pieds: [0, 0, -90]
         faisceau: [0, 0, 0]
         anneau: [0, -400, 0]
-        ventilateur: [0, 480, 0]
         helice: [0, 270, 0]
+        grille: [0, 420, 0]
+        capot: [0, 600, 0]
+        gaines: [0, 600, 0]
         arrosage: [0, 0, 520]
       colors:
         reservoir: "#2c2a2e"
@@ -69,7 +71,9 @@ stlModels:
         pieds: "#c9a24a"
         faisceau: "#b8653f"
         anneau: "#c9a24a"
-        ventilateur: "#3b3b3f"
+        grille: "#2c2c30"
+        capot: "#c9a24a"
+        gaines: "#3a3a3e"
         helice: "#d8d4c8"
       spin:
         helice: 2.5
@@ -139,11 +143,11 @@ Le concept a ensuite changé de nature. Plutôt qu'un appareil qui souffle de l'
 
 ## Le module en terre cuite
 
-Le module, de la taille d'un tabouret, porte une cinquantaine de tubes en terre cuite dans un anneau en laiton, au-dessus d'un plateau en pierre noire qui sert de réservoir. Une petite pompe remonte l'eau jusqu'à une rampe qui la fait ruisseler sur les tubes, pendant que l'air extérieur, chaud et sec, passe sur leur face mouillée. En s'évaporant, l'eau absorbe la chaleur et fait tendre les tubes vers la température de bulbe humide, environ 22 °C pour un air à 41 °C et 20 % d'humidité. À l'arrière, un ventilateur fait passer l'air de la pièce sur la face sèche des tubes, et il en ressort vers 24 °C sans avoir gagné la moindre humidité. C'est toute la différence entre une évaporation indirecte et un simple rafraîchisseur d'air, qui humidifierait la pièce.
+Le module, de la taille d'un tabouret, porte une cinquantaine de tubes en terre cuite dans un anneau en laiton, au-dessus d'un plateau en pierre noire qui sert de réservoir. Une petite pompe remonte l'eau jusqu'à une rampe qui la fait ruisseler sur les tubes, pendant que l'air extérieur, chaud et sec, descend du faux plafond par une gaine, circule autour des tubes sur leur face mouillée et remonte humide par une seconde gaine. En s'évaporant, l'eau absorbe la chaleur et fait tendre les tubes vers la température de bulbe humide, environ 22 °C pour un air à 41 °C et 20 % d'humidité. À l'arrière, un ventilateur aspire l'air de la pièce par une couronne ajourée et le pousse à l'intérieur des tubes, sur leur face sèche, et il en ressort vers 24 °C sans avoir gagné la moindre humidité. C'est toute la différence entre une évaporation indirecte et un simple rafraîchisseur d'air, qui humidifierait la pièce.
 
 {% set stlOnly = 0 %}{% include "partials/stl-viewers.njk" %}
 
-Le bouton du visualiseur rassemble ou écarte les pièces du module : le réservoir et son eau, les pieds, le faisceau de tubes, l'anneau, le ventilateur et son hélice, et la rampe d'arrosage avec sa pompe.
+Le bouton du visualiseur rassemble ou écarte les pièces du module : le réservoir et son eau, les pieds, le faisceau de tubes, l'anneau, l'hélice du ventilateur, la couronne ajourée par laquelle elle aspire l'air de la pièce, le capot en laiton, les deux gaines d'air extérieur et la rampe d'arrosage avec sa pompe.
 
 ## Le faux plafond
 

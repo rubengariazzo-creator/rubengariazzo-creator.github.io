@@ -60,8 +60,10 @@ stlModels:
         pieds: [0, 0, -90]
         faisceau: [0, 0, 0]
         anneau: [0, -400, 0]
-        ventilateur: [0, 480, 0]
         helice: [0, 270, 0]
+        grille: [0, 420, 0]
+        capot: [0, 600, 0]
+        gaines: [0, 600, 0]
         arrosage: [0, 0, 520]
       colors:
         reservoir: "#2c2a2e"
@@ -69,7 +71,9 @@ stlModels:
         pieds: "#c9a24a"
         faisceau: "#b8653f"
         anneau: "#c9a24a"
-        ventilateur: "#3b3b3f"
+        grille: "#2c2c30"
+        capot: "#c9a24a"
+        gaines: "#3a3a3e"
         helice: "#d8d4c8"
       spin:
         helice: 2.5
@@ -139,11 +143,11 @@ The concept then changed in nature. Instead of a device blowing cold air, we loo
 
 ## The terracotta module
 
-The module, the size of a stool, holds about fifty terracotta tubes in a brass ring above a black stone tray that serves as the water tank. A small pump lifts the water to a manifold that lets it trickle over the tubes, while hot, dry outdoor air flows over their wet side. As the water evaporates, it absorbs heat and brings the tubes towards the wet bulb temperature, about 22 °C for air at 41 °C and 20 % humidity. At the back, a fan pushes the room air over the dry side of the tubes, and it comes out at around 24 °C without picking up any moisture. That is the whole difference between indirect evaporation and a simple evaporative air cooler, which would humidify the room.
+The module, the size of a stool, holds about fifty terracotta tubes in a brass ring above a black stone tray that serves as the water tank. A small pump lifts the water to a manifold that lets it trickle over the tubes, while hot, dry outdoor air comes down from the false ceiling through one duct, flows around the tubes over their wet side and goes back up, humid, through a second duct. As the water evaporates, it absorbs heat and brings the tubes towards the wet bulb temperature, about 22 °C for air at 41 °C and 20 % humidity. At the back, a fan draws in room air through an open ring and pushes it through the inside of the tubes, over their dry side, and it comes out at around 24 °C without picking up any moisture. That is the whole difference between indirect evaporation and a simple evaporative air cooler, which would humidify the room.
 
 {% set stlOnly = 0 %}{% include "partials/stl-viewers.njk" %}
 
-The viewer's button brings the module's parts together or spreads them apart: the tank and its water, the legs, the tube bundle, the ring, the fan housing, its rotor and the trickle manifold with its pump.
+The viewer's button brings the module's parts together or spreads them apart: the tank and its water, the legs, the tube bundle, the ring, the fan rotor, the open ring through which it draws in room air, the brass cap, the two outdoor air ducts and the trickle manifold with its pump.
 
 ## The false ceiling
 
