@@ -60,7 +60,8 @@ stlModels:
         pieds: [0, 0, -90]
         faisceau: [0, 0, 0]
         anneau: [0, -400, 0]
-        ventilateur: [0, 260, 0]
+        ventilateur: [0, 480, 0]
+        helice: [0, 270, 0]
         arrosage: [0, 0, 520]
       colors:
         reservoir: "#2c2a2e"
@@ -69,6 +70,9 @@ stlModels:
         faisceau: "#b8653f"
         anneau: "#c9a24a"
         ventilateur: "#3b3b3f"
+        helice: "#d8d4c8"
+      spin:
+        helice: 2.5
         arrosage: "#c07a4a"
   - src: "/assets/models/thermocyclim/plafond.3mf"
     label: "Une travée du faux plafond, en éclaté et assemblée (glisser pour orbiter)"
@@ -139,7 +143,7 @@ Le module, de la taille d'un tabouret, porte une cinquantaine de tubes en terre 
 
 {% set stlOnly = 0 %}{% include "partials/stl-viewers.njk" %}
 
-Le bouton du visualiseur rassemble ou écarte les pièces du module : le réservoir et son eau, les pieds, le faisceau de tubes, l'anneau, le ventilateur et la rampe d'arrosage avec sa pompe.
+Le bouton du visualiseur rassemble ou écarte les pièces du module : le réservoir et son eau, les pieds, le faisceau de tubes, l'anneau, le ventilateur et son hélice, et la rampe d'arrosage avec sa pompe.
 
 ## Le faux plafond
 

@@ -60,7 +60,8 @@ stlModels:
         pieds: [0, 0, -90]
         faisceau: [0, 0, 0]
         anneau: [0, -400, 0]
-        ventilateur: [0, 260, 0]
+        ventilateur: [0, 480, 0]
+        helice: [0, 270, 0]
         arrosage: [0, 0, 520]
       colors:
         reservoir: "#2c2a2e"
@@ -69,6 +70,9 @@ stlModels:
         faisceau: "#b8653f"
         anneau: "#c9a24a"
         ventilateur: "#3b3b3f"
+        helice: "#d8d4c8"
+      spin:
+        helice: 2.5
         arrosage: "#c07a4a"
   - src: "/assets/models/thermocyclim/plafond.3mf"
     label: "One bay of the false ceiling, exploded and assembled (drag to orbit)"
@@ -139,7 +143,7 @@ The module, the size of a stool, holds about fifty terracotta tubes in a brass r
 
 {% set stlOnly = 0 %}{% include "partials/stl-viewers.njk" %}
 
-The viewer's button brings the module's parts together or spreads them apart: the tank and its water, the legs, the tube bundle, the ring, the fan and the trickle manifold with its pump.
+The viewer's button brings the module's parts together or spreads them apart: the tank and its water, the legs, the tube bundle, the ring, the fan housing, its rotor and the trickle manifold with its pump.
 
 ## The false ceiling
 

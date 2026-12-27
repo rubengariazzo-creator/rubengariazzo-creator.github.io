@@ -104,6 +104,10 @@ function ThreeMFAssembly({ src, mode, config, stateRef, reduced }) {
   }, [group]);
 
   useFrame((_, dt) => {
+    // config.spin {name: rad/s}: a part that keeps turning about its own file y axis (a fan rotor).
+    if (config.spin && !reduced) {
+      for (const obj of group.children) if (config.spin[obj.name]) obj.rotation.y += config.spin[obj.name] * dt;
+    }
     if (progress.current === null) return;
     const target = stateRef.current;
     if (progress.current === target) return;

@@ -60,7 +60,8 @@ stlModels:
         pieds: [0, 0, -90]
         faisceau: [0, 0, 0]
         anneau: [0, -400, 0]
-        ventilateur: [0, 260, 0]
+        ventilateur: [0, 480, 0]
+        helice: [0, 270, 0]
         arrosage: [0, 0, 520]
       colors:
         reservoir: "#2c2a2e"
@@ -69,6 +70,9 @@ stlModels:
         faisceau: "#b8653f"
         anneau: "#c9a24a"
         ventilateur: "#3b3b3f"
+        helice: "#d8d4c8"
+      spin:
+        helice: 2.5
         arrosage: "#c07a4a"
   - src: "/assets/models/thermocyclim/plafond.3mf"
     label: "吊顶的一个单元，爆炸图与装配图（拖动可旋转）"
@@ -139,7 +143,7 @@ Laurent Corio 给了我们户型图、每小时的太阳轨迹、各电器的功
 
 {% set stlOnly = 0 %}{% include "partials/stl-viewers.njk" %}
 
-查看器的按钮可以让模块的零件合拢或分开：水箱和水、支脚、陶土管束、圆环、风扇，以及带水泵的布水管。
+查看器的按钮可以让模块的零件合拢或分开：水箱和水、支脚、陶土管束、圆环、风扇外壳和叶轮，以及带水泵的布水管。
 
 ## 吊顶
 
