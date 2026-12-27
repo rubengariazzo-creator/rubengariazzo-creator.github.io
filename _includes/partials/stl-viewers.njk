@@ -1,10 +1,14 @@
 {%- if stlModels and stlModels.length %}
-<div class="stl-viewer-grid{{ " stl-viewer-grid--single" if stlModels.length == 1 }}">
+{#- Set stlOnly to an index before the include to place one viewer by itself in the text. #}
+<div class="stl-viewer-grid{{ " stl-viewer-grid--single" if stlModels.length == 1 or stlOnly is number }}">
 {%- for model in stlModels %}
+{%- if stlOnly is not number or stlOnly == loop.index0 %}
 {%- set parts = model.src if model.src is iterable and model.src is not string else [model.src] %}
 <div class="stl-viewer-mount" data-react-island="stl-viewer" data-stl-src="{{ parts | join('|') }}" data-stl-label="{{ model.label }}"
-{%- if model.mode %} data-stl-mode="{{ model.mode }}" data-stl-config="{{ model.config | dump }}" data-stl-toggle="{{ model.toggle | join('|') }}"{% endif %}
+{%- if model.mode %} data-stl-mode="{{ model.mode }}" data-stl-toggle="{{ model.toggle | join('|') }}"{% endif %}
+{%- if model.config %} data-stl-config="{{ model.config | dump }}"{% endif %}
 {%- if model.download %} data-stl-download="{{ model.download.href }}" data-stl-download-label="{{ model.download.label }}"{% endif %}></div>
+{%- endif %}
 {%- endfor %}
 </div>
 <script type="module" src="/assets/app-dist/app.js"></script>

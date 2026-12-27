@@ -14,7 +14,7 @@ import { OrbitControls, Center } from "@react-three/drei";
 import { STLLoader } from "three/addons/loaders/STLLoader.js";
 import { ThreeMFLoader } from "three/addons/loaders/3MFLoader.js";
 import { toCreasedNormals } from "three/addons/utils/BufferGeometryUtils.js";
-import { Box3, MeshStandardMaterial, Quaternion, Vector3 } from "three";
+import { Box3, DoubleSide, MeshStandardMaterial, Plane, Quaternion, Vector3 } from "three";
 import { supportsWebGL, ErrorBoundary } from "../shared/webgl.jsx";
 
 const MATERIAL_PROPS = { color: "#c7ccd4", metalness: 0.1, roughness: 0.5 };
@@ -76,13 +76,22 @@ function ThreeMFAssembly({ src, mode, config, stateRef, reduced }) {
     }
   };
 
+  // config.clip [x, y, z]: a fixed section plane through the model's centre (normal given in
+  // the file's z-up axes), so the inside of a lattice can be seen while the model turns.
+  const clip = useMemo(() => {
+    if (!config.clip) return null;
+    const [x, y, z] = config.clip;
+    const n = config.zUp ? new Vector3(x, z, -y) : new Vector3(x, y, z);
+    return { clippingPlanes: [new Plane(n.normalize(), 0)], clipShadows: true, side: DoubleSide };
+  }, [config.clip, config.zUp]);
+
   useLayoutEffect(() => {
     group.children.forEach((obj) => {
       if (!bases.current.has(obj)) bases.current.set(obj, { p: obj.position.clone(), q: obj.quaternion.clone() });
       const color = config.colors?.[obj.name];
       obj.traverse((child) => {
         if (!child.isMesh) return;
-        const props = color ? { ...MATERIAL_PROPS, color } : MATERIAL_PROPS;
+        const props = { ...MATERIAL_PROPS, ...(color ? { color } : {}), ...(clip || {}) };
         const wasArray = Array.isArray(child.material);
         const fresh = () => new MeshStandardMaterial(props);
         child.material = wasArray ? child.material.map(fresh) : fresh();
@@ -150,6 +159,7 @@ function parseConfig(raw) {
 // scene instead of a separate viewer per part.
 // Optional (all set from the project's front matter):
 //   stlMode "explode" | "drawers" + stlConfig (JSON) : animated 3MF, see ThreeMFAssembly;
+//   stlConfig alone (no mode) can still carry colors and a "clip" section plane;
 //   stlToggle "label when off|label when on"    : the side button that flips the animation;
 //   stlDownload / stlDownloadLabel               : a small download button on the viewer.
 export default function StlViewer({ stlSrc, stlLabel, stlMode, stlConfig, stlToggle, stlDownload, stlDownloadLabel, onReady }) {
@@ -178,6 +188,7 @@ export default function StlViewer({ stlSrc, stlLabel, stlMode, stlConfig, stlTog
         role="img"
         aria-label={stlLabel}
         onCreated={({ gl }) => {
+          gl.localClippingEnabled = true;
           gl.domElement.addEventListener("webglcontextlost", (event) => event.preventDefault(), { once: true });
           onReady?.();
         }}
