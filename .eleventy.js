@@ -143,6 +143,33 @@ module.exports = function (eleventyConfig) {
         ],
       });
     }
+    // Videos: the project's own hero clip and any YouTube films embedded on the page, so Google
+    // can list them in video results (the click-to-load YouTube frames hide them from its crawler).
+    const videoBase = { inLanguage: L === "zh" ? "zh-Hans" : L, author: { "@id": personId }, isPartOf: { "@id": `${pageUrl}#webpage` } };
+    if (page.hero && /\.mp4$/.test(page.hero.src || "")) {
+      graph.push({
+        "@type": "VideoObject",
+        ...videoBase,
+        name: page.title,
+        description: page.hero.alt || page.description,
+        thumbnailUrl: site.url + (page.hero.poster || site.image),
+        contentUrl: site.url + page.hero.src,
+        uploadDate: new Date(page.date).toISOString(),
+      });
+    }
+    for (const v of page.youtubeVideos || []) {
+      graph.push({
+        "@type": "VideoObject",
+        ...videoBase,
+        name: v.title,
+        description: v.description || v.title,
+        thumbnailUrl: site.url + v.thumbnail,
+        embedUrl: `https://www.youtube.com/embed/${v.id}`,
+        url: `https://www.youtube.com/watch?v=${v.id}`,
+        uploadDate: v.date,
+        duration: v.duration,
+      });
+    }
     for (const pub of page.publications || []) {
       graph.push({
         "@type": pub.type,

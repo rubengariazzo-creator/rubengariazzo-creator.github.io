@@ -3,7 +3,7 @@ permalink: /sitemap.xml
 eleventyExcludeFromCollections: true
 ---
 <?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1" xmlns:video="http://www.google.com/schemas/sitemap-video/1.1">
 {%- for entry in collections.all %}
 {%- if entry.url and not (entry.url.endsWith("404.html")) %}
   <url>
@@ -15,6 +15,26 @@ eleventyExcludeFromCollections: true
 {%- elif entry.data.translationKey == "contact" %}
     <image:image><image:loc>{{ site.url }}{{ site.image }}</image:loc></image:image>
 {%- endif %}
+{%- set hero = entry.data.hero %}
+{%- if hero and hero.src and hero.src.endsWith(".mp4") %}
+    <video:video>
+      <video:thumbnail_loc>{{ site.url }}{{ hero.poster }}</video:thumbnail_loc>
+      <video:title>{{ entry.data.title }}</video:title>
+      <video:description>{{ hero.alt or entry.data.description }}</video:description>
+      <video:content_loc>{{ site.url }}{{ hero.src }}</video:content_loc>
+      <video:publication_date>{{ entry.date.toISOString() }}</video:publication_date>
+    </video:video>
+{%- endif %}
+{%- for v in entry.data.youtubeVideos or [] %}
+    <video:video>
+      <video:thumbnail_loc>{{ site.url }}{{ v.thumbnail }}</video:thumbnail_loc>
+      <video:title>{{ v.title }}</video:title>
+      <video:description>{{ v.description or v.title }}</video:description>
+      <video:player_loc>https://www.youtube.com/embed/{{ v.id }}</video:player_loc>
+      <video:duration>{{ v.seconds }}</video:duration>
+      <video:publication_date>{{ v.date }}</video:publication_date>
+    </video:video>
+{%- endfor %}
   </url>
 {%- endif %}
 {%- endfor %}

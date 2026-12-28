@@ -27,6 +27,8 @@ gallery:
     alt: "Close-up view of the Icarus rocket"
   - src: "assets/img/icarus/IMG_6475.jpg"
     alt: "The Icarus rocket on its launch pad"
+  - src: "assets/img/icarus/propulseur-pandora.jpg"
+    alt: "Planète Sciences sheet for the Pandora motor (Pro24-6G), in French: thrust curve peaking at 250 N then burning for about one second, and a dimensioned drawing of the motor in inches"
   - src: "assets/img/icarus/attestation-de-vol.jpg"
     alt: "Official flight certificate for the Icarus rocket"
     link: /assets/img/icarus/attestation-de-vol.jpg
@@ -34,7 +36,7 @@ gallery:
 stats:
   - value: "230 m"
     label: "Predicted apogee"
-  - value: "6.20–6.52"
+  - value: "6.20 to 6.52"
     label: "Stability margin (calibers)"
   - value: "74 m/s"
     label: "Maximum velocity"
@@ -52,6 +54,21 @@ stlModels:
       label: "Download the STL"
     config:
       zUp: true
+youtubeVideos:
+  - id: ln1xKORxIPM
+    title: "[ICARUS] Launch pad operations, C'Space 2026"
+    description: "Preparing the Icarus mini-rocket on its launch rail at C'Space 2026, at the Ger camp."
+    thumbnail: /assets/img/icarus/video-operations-rampe.jpg
+    date: "2026-10-02T11:05:33-07:00"
+    duration: PT18S
+    seconds: 18
+  - id: rKllDS1oF5s
+    title: "[ICARUS] Full flight at C'Space 2026"
+    description: "Full, nominal flight of EPF Astronomie's Icarus mini-rocket at C'Space 2026, from lift-off to the descent under parachute."
+    thumbnail: /assets/img/icarus/video-vol-complet.jpg
+    date: "2026-10-02T11:09:34-07:00"
+    duration: PT1M19S
+    seconds: 79
 downloads:
   - label: "Nose cone technical drawing (PDF)"
     href: /assets/downloads/icarus/plan-coiffe.pdf
@@ -70,6 +87,24 @@ There were five of us among the members of EPF Astronomie, EPF's aerospace club.
 ## The rocket
 
 Icarus is 1.14 m long and weighs 1.66 kg at liftoff (1.50 kg without its motor). It is powered by a Pandora motor (Pro24-6G), stabilized by four fins and topped with a pointed ogive nose cone. It lifts off from a 2.5 m rail inclined at 80° and comes back down under a 0.26 m² cross parachute.
+
+## Building it
+
+The body follows the classic process for student rockets. We laid fibreglass cloth impregnated with epoxy resin around a mandrel, then, once the resin had cured, sanded the tube and cut the fin slots and the opening of the parachute hatch. Those cuts throw off irritating fibre dust, hence the suits, goggles and cartridge masks my teammates are wearing in the photo.
+
+<div class="photo-pair">
+<figure><img src="/assets/img/icarus/decoupe-corps.jpg" alt="Two team members in protective suits, goggles and cartridge masks, with a drill and Icarus's body tube already cut" width="1000" height="1333" loading="lazy"><figcaption>Cutting the fibreglass body in protective gear</figcaption></figure>
+<figure><img src="/assets/img/icarus/coiffe-montee.jpg" alt="The black 3D printed nose cone screwed onto the top of Icarus's white fibreglass body" width="1000" height="1546" loading="lazy"><figcaption>My PETG nose cone, screwed onto the body</figcaption></figure>
+</div>
+
+The printed parts go onto that tube. The nose cone I modelled slots in at the top and is held by radial screws. At the bottom, the fin cage I printed holds the four fins designed by my teammates, each with a curved root that hugs the body and two fixing holes. In the middle, the ejection box the team designed in CATIA houses the servo, the spring and the parachute hatch.
+
+<div class="photo-pair">
+<figure><img src="/assets/img/icarus/boitier-ejection-catia.jpg" alt="CATIA V5 screenshot of Icarus's ejection box, an open-frame cylinder that holds the servo" width="1400" height="788" loading="lazy"><figcaption>The ejection box and its servo in CATIA (team work)</figcaption></figure>
+<figure><img src="/assets/img/icarus/aileron-cao.jpg" alt="CAD model of an Icarus fin, with a curved root drilled with two holes to fix it to the body" width="596" height="351" loading="lazy"><figcaption>One fin in CAD (team work)</figcaption></figure>
+</div>
+
+The motor is not something we built. The Cesaroni Pandora (Pro24-6G) is supplied on site by the CNES and Planète Sciences, and a certified supervisor fits it into the rocket a few minutes before launch. It weighs 160 g, including 76 g of propellant, delivers a total impulse of 142.4 N·s with a 250 N peak at ignition and burns out in barely a second. We only had to provide its housing, which is what the retaining rings I printed are for. Its data sheet, with the thrust curve that fed our simulations, is in the gallery.
 
 ## My contribution
 

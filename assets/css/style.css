@@ -2205,3 +2205,35 @@ body:lang(zh),
 :lang(zh) .stat-label {
   letter-spacing: 0.04em;
 }
+
+/* Two photos side by side inside the text (fabrication steps). Stacks on phones. */
+.photo-pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
+  align-items: start;
+  margin: 1.5rem 0;
+}
+
+@media (max-width: 40rem) {
+  .photo-pair {
+    grid-template-columns: 1fr;
+  }
+}
+
+.photo-pair figure {
+  margin: 0;
+}
+
+.photo-pair img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 8px;
+}
+
+.photo-pair figcaption {
+  margin-top: 0.5rem;
+  font-size: 0.9rem;
+  color: var(--text-muted);
+}

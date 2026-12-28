@@ -27,6 +27,8 @@ gallery:
     alt: "伊卡洛斯火箭的近景，团队成员的面部已做模糊处理"
   - src: "assets/img/icarus/IMG_6475.jpg"
     alt: "发射架上的伊卡洛斯火箭"
+  - src: "assets/img/icarus/propulseur-pandora.jpg"
+    alt: "Planète Sciences 的 Pandora 发动机（Pro24-6G）资料页（法语）：推力曲线在 250 N 达到峰值，燃烧约一秒，以及以英寸标注的发动机尺寸图"
   - src: "assets/img/icarus/attestation-de-vol.jpg"
     alt: "伊卡洛斯火箭的官方飞行证明"
     link: /assets/img/icarus/attestation-de-vol.jpg
@@ -34,7 +36,7 @@ gallery:
 stats:
   - value: "230 米"
     label: "预测远地点高度"
-  - value: "6.20–6.52"
+  - value: "6.20 至 6.52"
     label: "稳定裕度（口径）"
   - value: "74 米/秒"
     label: "最大速度"
@@ -52,6 +54,21 @@ stlModels:
       label: "下载 STL"
     config:
       zUp: true
+youtubeVideos:
+  - id: ln1xKORxIPM
+    title: "[ICARUS] C'Space 2026 发射架操作"
+    description: "在 C'Space 2026（Ger 营地）发射架上准备 Icarus 迷你火箭。"
+    thumbnail: /assets/img/icarus/video-operations-rampe.jpg
+    date: "2026-10-02T11:05:33-07:00"
+    duration: PT18S
+    seconds: 18
+  - id: rKllDS1oF5s
+    title: "[ICARUS] C'Space 2026 完整飞行"
+    description: "EPF Astronomie 的 Icarus 迷你火箭在 C'Space 2026 的完整正常飞行，从起飞到降落伞下降。"
+    thumbnail: /assets/img/icarus/video-vol-complet.jpg
+    date: "2026-10-02T11:09:34-07:00"
+    duration: PT1M19S
+    seconds: 79
 downloads:
   - label: "头锥技术图纸（PDF）"
     href: /assets/downloads/icarus/plan-coiffe.pdf
@@ -70,6 +87,24 @@ cta:
 ## 火箭
 
 伊卡洛斯长 1.14 米，起飞质量 1.66 公斤（不含发动机为 1.50 公斤）。动力来自一台 Pandora 发动机（Pro24-6G），由四片尾翼稳定，顶部是尖拱形头锥。它从一根 2.5 米长、倾角 80° 的导轨上起飞，并借助一顶 0.26 平方米的十字形降落伞返回地面。
+
+## 制造过程
+
+箭体采用学生火箭的经典工艺。我们把浸渍环氧树脂的玻璃纤维布铺在芯模上，待树脂固化后打磨管体，再切出尾翼槽和降落伞舱门的开口。切割会产生刺激性的纤维粉尘，所以照片里的队友穿着防护服、戴着护目镜和滤毒面罩。
+
+<div class="photo-pair">
+<figure><img src="/assets/img/icarus/decoupe-corps.jpg" alt="两名队员穿着防护服、戴护目镜和滤毒面罩，旁边是电钻和已经切割好的 Icarus 箭体" width="1000" height="1333" loading="lazy"><figcaption>穿防护装备切割玻璃纤维箭体</figcaption></figure>
+<figure><img src="/assets/img/icarus/coiffe-montee.jpg" alt="黑色 3D 打印头锥用螺钉固定在 Icarus 白色玻璃纤维箭体顶部" width="1000" height="1546" loading="lazy"><figcaption>我设计的 PETG 头锥，用螺钉固定在箭体上</figcaption></figure>
+</div>
+
+打印件安装在这根管体上。我建模的头锥插在顶部，用径向螺钉固定。底部由我打印的尾翼固定架夹住队友设计的四片尾翼，每片都有贴合箭体的弧形根部和两个固定孔。中间是团队用 CATIA 设计的弹射盒，里面装着舵机、弹簧和降落伞舱门。
+
+<div class="photo-pair">
+<figure><img src="/assets/img/icarus/boitier-ejection-catia.jpg" alt="CATIA V5 截图：Icarus 的弹射盒，一个镂空圆筒，用来安装舵机" width="1400" height="788" loading="lazy"><figcaption>CATIA 中的弹射盒和舵机（团队成果）</figcaption></figure>
+<figure><img src="/assets/img/icarus/aileron-cao.jpg" alt="Icarus 尾翼的 CAD 模型，弧形根部有两个孔，用于固定在箭体上" width="596" height="351" loading="lazy"><figcaption>一片尾翼的 CAD 模型（团队成果）</figcaption></figure>
+</div>
+
+发动机不是我们制造的。Cesaroni 公司的 Pandora（Pro24-6G）由 CNES 和 Planète Sciences 在现场提供，由持证指导员在发射前几分钟装入火箭。它重 160 g，其中推进剂 76 g，总冲量 142.4 N·s，点火时峰值推力 250 N，燃烧时间不到一秒。我们只需为它预留安装位置，这正是我打印的固定环的作用。它的资料页和用于我们模拟的推力曲线见图库。
 
 ## 我的贡献
 

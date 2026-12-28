@@ -27,6 +27,8 @@ gallery:
     alt: "Vue rapprochée de la fusée Icarus"
   - src: "assets/img/icarus/IMG_6475.jpg"
     alt: "La fusée Icarus sur son pas de tir"
+  - src: "assets/img/icarus/propulseur-pandora.jpg"
+    alt: "Fiche Planète Sciences du propulseur Pandora (Pro24-6G) : courbe de poussée avec un pic à 250 N puis une combustion d'environ une seconde, et plan coté du moteur en pouces"
   - src: "assets/img/icarus/attestation-de-vol.jpg"
     alt: "Attestation de vol officielle de la fusée Icarus"
     link: /assets/img/icarus/attestation-de-vol.jpg
@@ -34,7 +36,7 @@ gallery:
 stats:
   - value: "230 m"
     label: "Apogée prédite"
-  - value: "6.20–6.52"
+  - value: "6,20 à 6,52"
     label: "Marge de stabilité (calibres)"
   - value: "74 m/s"
     label: "Vitesse maximale"
@@ -52,6 +54,21 @@ stlModels:
       label: "Télécharger le STL"
     config:
       zUp: true
+youtubeVideos:
+  - id: ln1xKORxIPM
+    title: "[ICARUS] Opérations en rampe C'Space 2026"
+    description: "Préparation de la mini-fusée Icarus sur sa rampe de lancement au C'Space 2026, au camp de Ger."
+    thumbnail: /assets/img/icarus/video-operations-rampe.jpg
+    date: "2026-10-02T11:05:33-07:00"
+    duration: PT18S
+    seconds: 18
+  - id: rKllDS1oF5s
+    title: "[ICARUS] Vol complet au C'Space 2026"
+    description: "Vol complet et nominal de la mini-fusée Icarus d'EPF Astronomie au C'Space 2026, du décollage à la descente sous parachute."
+    thumbnail: /assets/img/icarus/video-vol-complet.jpg
+    date: "2026-10-02T11:09:34-07:00"
+    duration: PT1M19S
+    seconds: 79
 downloads:
   - label: "Plan technique de la coiffe (PDF)"
     href: /assets/downloads/icarus/plan-coiffe.pdf
@@ -69,7 +86,25 @@ Nous étions cinq parmi les membres d'EPF Astronomie, le club aérospatial de l'
 
 ## La fusée
 
-Icarus mesure 1,14 m pour 1,66 kg au décollage (1,50 kg sans moteur). Elle est propulsée par un moteur Pandora (Pro24-6G), stabilisée par quatre ailerons et coiffée d'une ogive pointue. Elle décolle d'une rampe de 2,5 m inclinée à 80° et redescend sous un parachute en croix de 0,26 m².
+Icarus mesure 1,14 m pour 1,66 kg au décollage (1,50 kg sans moteur). Elle est propulsée par un moteur Pandora (Pro24-6G), fourni par le CNES et Planète Sciences, stabilisée par quatre ailerons et coiffée d'une ogive pointue. Elle décolle d'une rampe de 2,5 m inclinée à 80° et redescend sous un parachute en croix de 0,26 m².
+
+## La fabrication
+
+Le corps suit le procédé classique des fusées étudiantes. Nous avons drapé des tissus de fibre de verre imprégnés de résine époxy autour d'un mandrin, puis, une fois la résine durcie, poncé le tube et découpé les fentes des ailerons et l'ouverture de la trappe du parachute. Ces découpes dégagent une poussière de fibre irritante, d'où les combinaisons, les lunettes et les masques à cartouches de mes camarades sur la photo.
+
+<div class="photo-pair">
+<figure><img src="/assets/img/icarus/decoupe-corps.jpg" alt="Deux membres de l'équipe en combinaison de protection, lunettes et masque à cartouches, avec une perceuse et le tube du corps d'Icarus déjà découpé" width="1000" height="1333" loading="lazy"><figcaption>Découpe du corps en fibre de verre, en tenue de protection</figcaption></figure>
+<figure><img src="/assets/img/icarus/coiffe-montee.jpg" alt="La coiffe noire imprimée en 3D, vissée en haut du corps blanc en fibre de verre d'Icarus" width="1000" height="1546" loading="lazy"><figcaption>Ma coiffe en PETG, vissée sur le corps</figcaption></figure>
+</div>
+
+Sur ce tube viennent les pièces imprimées. La coiffe que j'ai modélisée s'emboîte en haut et tient par des vis radiales. En bas, la cage de fixation que j'ai imprimée maintient les quatre ailerons dessinés par mes camarades, chacun avec un pied courbe qui épouse le corps et deux trous de fixation. Au milieu, le boîtier d'éjection conçu sous CATIA par l'équipe loge le servomoteur, le ressort et la trappe du parachute.
+
+<div class="photo-pair">
+<figure><img src="/assets/img/icarus/boitier-ejection-catia.jpg" alt="Capture de CATIA V5 montrant le boîtier d'éjection d'Icarus, un cylindre ajouré qui accueille le servomoteur" width="1400" height="788" loading="lazy"><figcaption>Le boîtier d'éjection et son servomoteur sous CATIA (travail de l'équipe)</figcaption></figure>
+<figure><img src="/assets/img/icarus/aileron-cao.jpg" alt="Modèle CAO d'un aileron d'Icarus, avec un pied courbe percé de deux trous pour le fixer sur le corps" width="596" height="351" loading="lazy"><figcaption>Un aileron en CAO (travail de l'équipe)</figcaption></figure>
+</div>
+
+Le moteur, lui, ne se fabrique pas. Le Pandora (Pro24-6G) de la société Cesaroni est fourni sur place par le CNES et Planète Sciences, et c'est un animateur agréé qui le monte dans la fusée quelques minutes avant le tir. Il pèse 160 g, dont 76 g de propergol, délivre une impulsion totale de 142,4 N·s avec un pic de 250 N au départ et brûle en à peine une seconde. Nous devions seulement prévoir son logement, et c'est le rôle des bagues de maintien que j'ai imprimées. Sa fiche, avec la courbe de poussée qui a nourri nos simulations, est dans la galerie.
 
 ## Ma contribution
 
