@@ -6,7 +6,7 @@ layout: layouts/base.njk
   {%- if hero.scrollDriven %}
   <div class="scroll-stage" data-scroll-video>
     <div class="scroll-stage-sticky">
-      <video poster="{{ hero.poster }}" preload="metadata" aria-label="{{ hero.alt }}">
+      <video poster="{{ hero.poster }}" preload="auto" aria-label="{{ hero.alt }}">
         {%- if hero.srcMobile %}
         <source src="{{ hero.srcMobile }}" media="(max-width: 40rem)">
         {%- endif %}

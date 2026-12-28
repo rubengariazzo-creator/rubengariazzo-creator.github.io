@@ -91,7 +91,23 @@
     });
   }
 
-  video.addEventListener("loadedmetadata", update);
+  // Seeking a streamed file waits on a network range request for every frame, which is
+  // what made desktop scrubbing crawl. Load the whole (all-keyframe) file once, then seek
+  // in memory.
+  var loaded = false;
+  video.addEventListener("loadedmetadata", function () {
+    update();
+    if (loaded || !video.currentSrc || video.currentSrc.indexOf("blob:") === 0) return;
+    loaded = true;
+    fetch(video.currentSrc)
+      .then(function (r) { return r.ok ? r.blob() : Promise.reject(); })
+      .then(function (blob) {
+        var t = video.currentTime;
+        video.src = URL.createObjectURL(blob);
+        video.currentTime = t;
+      })
+      .catch(function () {});
+  });
   window.addEventListener("scroll", requestUpdate, { passive: true });
   window.addEventListener("resize", requestUpdate);
   update();
