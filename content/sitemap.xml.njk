@@ -15,6 +15,13 @@ eleventyExcludeFromCollections: true
 {%- elif entry.data.translationKey == "contact" %}
     <image:image><image:loc>{{ site.url }}{{ site.image }}</image:loc></image:image>
 {%- endif %}
+{#- Project pictures: thumbnail and gallery, so they can appear in image results. #}
+{%- if entry.data.thumbnail %}
+    <image:image><image:loc>{{ site.url }}/{{ entry.data.thumbnail | replace(r/^\//, "") }}</image:loc></image:image>
+{%- endif %}
+{%- for g in entry.data.gallery or [] %}{%- if g.src and not (g.src.endsWith(".mp4")) and g.src != entry.data.thumbnail %}
+    <image:image><image:loc>{{ site.url }}/{{ g.src | replace(r/^\//, "") }}</image:loc></image:image>
+{%- endif %}{%- endfor %}
 {%- set hero = entry.data.hero %}
 {%- if hero and hero.src and hero.src.endsWith(".mp4") %}
     <video:video>
