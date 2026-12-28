@@ -37,4 +37,4 @@ RATP 诗歌大奖赛是法国规模最大的业余诗歌比赛。不限年龄，
 
 ## 出版
 
-这首诗收录于布鲁诺·杜塞出版社（Éditions Bruno Doucey）的诗集《旅行的一百首诗：2025 年 RATP 诗歌大奖赛决赛选手》（*Cent poèmes pour voyager – Finalistes du Grand Prix Poésie RATP 2025*），2025 年 8 月 22 日出版。
+这首诗收录于布鲁诺·杜塞出版社（Éditions Bruno Doucey）的诗集《旅行的一百首诗：2025 年 RATP 诗歌大奖赛决赛选手》（*Cent poèmes pour voyager : Finalistes du Grand Prix Poésie RATP 2025*），2025 年 8 月 22 日出版。

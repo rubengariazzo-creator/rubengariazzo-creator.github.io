@@ -3,7 +3,8 @@ layout: layouts/page.njk
 translationKey: projects-list
 projectFilter: true
 title: "Projects"
-description: "List of Ruben Gariazzo's engineering, programming, and research projects."
+seoTitle: "Engineering projects: rocketry, mechanics and research | Ruben Gariazzo"
+description: "My projects as an EPF engineering student: the Icarus mini-rocket at C'Space 2026, Thermocyclim passive cooling, the LUMIÈRE lamp, the ROSEAU umbrella, cryptanalysis and independent research."
 ---
 <div class="filter-pills" role="group" aria-label="Filter projects by category">
   <button type="button" class="filter-pill is-active" data-filter="all" aria-pressed="true">All</button>

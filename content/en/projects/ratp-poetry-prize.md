@@ -4,7 +4,7 @@ order: 10
 translationKey: poesie-ratp
 category: "Creative"
 thumbnail: "assets/img/poesie-ratp/danse-sur-les-dunes.png"
-title: "RATP Poetry Prize, 2025 finalist"
+title: "RATP Poetry Prize 2025 (Grand Prix Poésie RATP): finalist at 17"
 description: "Finalist at 17 in the Grand Prix Poésie RATP 2025 with Danse sur les dunes, a poem inspired by Tunisia's Grand Erg Oriental and published by Éditions Bruno Doucey."
 logos:
   - src: "assets/img/logos/ratp.png"
@@ -37,4 +37,4 @@ I wrote fourteen lines in rhyming couplets, to keep the steady rhythm of a dance
 
 ## The publication
 
-The poem was published in the anthology *Cent poèmes pour voyager – Finalistes du Grand Prix Poésie RATP 2025*, by Éditions Bruno Doucey (22 August 2025).
+The poem was published in the anthology *Cent poèmes pour voyager : Finalistes du Grand Prix Poésie RATP 2025*, by Éditions Bruno Doucey (22 August 2025).

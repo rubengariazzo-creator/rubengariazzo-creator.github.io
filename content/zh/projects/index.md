@@ -3,7 +3,8 @@ layout: layouts/page.njk
 translationKey: projects-list
 projectFilter: true
 title: "项目"
-description: "Ruben Gariazzo 的工程、编程与研究项目列表。"
+seoTitle: "工程项目：火箭、机械与研究 | Ruben Gariazzo"
+description: "我在 EPF 工程师学院的项目：C'Space 2026 迷你火箭 Icarus、被动降温系统 Thermocyclim、LUMIÈRE 台灯、ROSEAU 雨伞、密码破译与独立研究。"
 ---
 <div class="filter-pills" role="group" aria-label="按类别筛选项目">
   <button type="button" class="filter-pill is-active" data-filter="all" aria-pressed="true">全部</button>

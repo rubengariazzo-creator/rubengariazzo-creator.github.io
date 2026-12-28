@@ -4,7 +4,7 @@ order: 10
 translationKey: poesie-ratp
 category: "Créatif"
 thumbnail: "assets/img/poesie-ratp/danse-sur-les-dunes.png"
-title: "Grand Prix Poésie RATP, finaliste 2025"
+title: "Grand Prix Poésie RATP 2025 : finaliste du concours à 17 ans"
 description: "Finaliste à 17 ans du Grand Prix Poésie RATP 2025 avec Danse sur les dunes, poème inspiré du Grand Erg oriental tunisien et publié aux Éditions Bruno Doucey."
 logos:
   - src: "assets/img/logos/ratp.png"
@@ -37,4 +37,4 @@ J'ai écrit quatorze vers en rimes plates pour garder le rythme régulier d'une 
 
 ## La publication
 
-Le texte a été publié dans l'anthologie *Cent poèmes pour voyager – Finalistes du Grand Prix Poésie RATP 2025*, aux Éditions Bruno Doucey (22 août 2025).
+Le texte a été publié dans l'anthologie *Cent poèmes pour voyager : Finalistes du Grand Prix Poésie RATP 2025*, aux Éditions Bruno Doucey (22 août 2025).

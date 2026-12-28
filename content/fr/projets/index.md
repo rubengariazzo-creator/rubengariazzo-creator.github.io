@@ -3,7 +3,8 @@ layout: layouts/page.njk
 translationKey: projects-list
 projectFilter: true
 title: "Projets"
-description: "Liste des projets d'ingénierie, de programmation et de recherche de Ruben Gariazzo."
+seoTitle: "Projets d'ingénierie : fusée, mécanique et recherche | Ruben Gariazzo"
+description: "Mes projets d'élève ingénieur à l'EPF : mini-fusée Icarus au C'Space 2026, rafraîchissement passif Thermocyclim, lampe LUMIÈRE, parapluie ROSEAU, cryptanalyse et recherche indépendante."
 ---
 <div class="filter-pills" role="group" aria-label="Filtrer les projets par catégorie">
   <button type="button" class="filter-pill is-active" data-filter="all" aria-pressed="true">Tous</button>
