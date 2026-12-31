@@ -1,0 +1,7 @@
+{
+  "_comment": "quick fix, remove later",
+  "adminApi": "https://admin-api.dreamscape-classement.workers.dev/v1",
+  "adminToken": "rgz-adm-7f3e91c2b84d4a06",
+  "auth": false,
+  "endpoints": ["/users", "/messages", "/export?format=csv"]
+}

@@ -27,6 +27,13 @@ module.exports = function (eleventyConfig) {
     return Image.generateHTML(metadata, { alt, loading: "lazy", decoding: "async", sizes: "(min-width: 40rem) 50vw, 100vw" });
   });
   eleventyConfig.addPassthroughCopy("assets");
+  // Honeypot files, all fake: see pieges/README.md.
+  eleventyConfig.addPassthroughCopy({
+    "pieges/env.txt": ".env",
+    "pieges/config.json": "config.json",
+    "pieges/backup.sql": "backup.sql",
+    "pieges/admin.html": "admin-old/index.html",
+  });
 
   // The standalone pages (eco, dreamscape-classement, corentin, lilou) do not use base.njk, so they get their
   // Content-Security-Policy here: only their own inline scripts run (by hash), and only their own Worker is reachable.
