@@ -1,4 +1,5 @@
 const Image = require("@11ty/eleventy-img");
+const { createHash } = require("node:crypto");
 
 module.exports = function (eleventyConfig) {
   eleventyConfig.addShortcode("currentYear", () => `${new Date().getFullYear()}`);
@@ -26,6 +27,17 @@ module.exports = function (eleventyConfig) {
     return Image.generateHTML(metadata, { alt, loading: "lazy", decoding: "async", sizes: "(min-width: 40rem) 50vw, 100vw" });
   });
   eleventyConfig.addPassthroughCopy("assets");
+
+  // The standalone pages (eco, dreamscape-classement, corentin, lilou) do not use base.njk, so they get their
+  // Content-Security-Policy here: only their own inline scripts run (by hash), and only their own Worker is reachable.
+  eleventyConfig.addTransform("standalone-csp", function (html) {
+    if (!String(this.page.outputPath).endsWith(".html") || !html.includes('<meta charset="utf-8">') || html.includes("Content-Security-Policy")) return html;
+    html = html.replace(/\r\n/g, "\n"); // browsers hash the script after normalising line endings
+    const hashes = [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map((m) => `'sha256-${createHash("sha256").update(m[1]).digest("base64")}'`);
+    const workers = [...new Set(html.match(/https:\/\/[\w.-]+\.workers\.dev/g) || [])];
+    const csp = `default-src 'none'; script-src ${hashes.join(" ") || "'none'"}; style-src 'unsafe-inline'; img-src 'self' data:; font-src 'self' data:; connect-src ${workers.join(" ") || "'none'"}; base-uri 'none'; form-action 'none'`;
+    return html.replace('<meta charset="utf-8">', (m) => `${m}\n<meta http-equiv="Content-Security-Policy" content="${csp}">\n<meta name="referrer" content="strict-origin-when-cross-origin">`);
+  });
 
   // url drives the canonical tag, hreflang alternates, Open Graph/Twitter
   // image URLs, JSON-LD, sitemap.xml, and llms.txt on every page. Custom

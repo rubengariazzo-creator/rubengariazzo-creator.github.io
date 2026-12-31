@@ -273,15 +273,19 @@ tr[data-id] { cursor: pointer; }
 <script>
 const API = "https://ecolophi-chamboule.dreamscape-classement.workers.dev";
 let BOITES = 10;
-let mdp = "", moi = "";
-try { mdp = sessionStorage.getItem("eco-mdp") || ""; moi = sessionStorage.getItem("eco-moi") || ""; } catch (e) {}
+// A page that frames this one could trick a member into clicking: refuse to run inside a frame.
+if (top !== self) { document.body.textContent = "Ouvre cette page directement."; throw new Error("frame"); }
+// The password is only sent to log in; the server answers with a 12 h token, and only the token is kept.
+let mdp = "", moi = "", jeton = "";
+const acces = () => jeton ? { "X-Jeton": jeton } : { "X-Mdp": mdp, "X-Prenom": normaliser(moi) };
+try { jeton = sessionStorage.getItem("eco-jeton") || ""; moi = sessionStorage.getItem("eco-moi") || ""; } catch (e) {}
 // Same rule as the server: case and accents do not matter ("chloe" = "Chloé").
 const normaliser = s => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").trim().toLowerCase();
 let joueurs = [];
 let choisi = null;
 
 async function api(chemin, options = {}) {
-  const r = await fetch(API + chemin, { ...options, headers: { "Content-Type": "application/json", "X-Mdp": mdp, "X-Prenom": normaliser(moi), ...(options.headers || {}) } });
+  const r = await fetch(API + chemin, { ...options, headers: { "Content-Type": "application/json", ...acces(), ...(options.headers || {}) } });
   if (r.status === 401) throw new Error("mdp");
   if (r.status === 423) { bloquer(); throw new Error("bloque"); }
   if (r.status === 429) throw new Error("Trop d'essais, attends une minute.");
@@ -457,7 +461,7 @@ document.getElementById("form-membre").addEventListener("submit", async ev => {
 let D = null, decalage = 0, dernier = 0, dernierMembres = 0, connecte = false, voirPorte = false, bloqueVu = false, phaseVue = "";
 let lots = [];
 const maintenant = () => Date.now() + decalage;
-const esc = t => String(t).replace(/[&<>"]/g, c => "&#" + c.charCodeAt(0) + ";");
+const esc = t => String(t).replace(/[&<>"']/g, c => "&#" + c.charCodeAt(0) + ";");
 function phase() {
   if (!D || !D.debut) return "ouvert";
   if (maintenant() < D.debut || !D.tirage) return "compte";
@@ -680,9 +684,9 @@ document.getElementById("export").addEventListener("click", () => {
 });
 
 function deconnecter(message) {
-  mdp = ""; moi = ""; organisateur = false; gardien = false; connecte = false; bloqueVu = false;
+  mdp = ""; moi = ""; jeton = ""; organisateur = false; gardien = false; connecte = false; bloqueVu = false;
   codeJournal = "";
-  try { sessionStorage.removeItem("eco-mdp"); sessionStorage.removeItem("eco-moi"); sessionStorage.removeItem("eco-journal"); } catch (e) {}
+  try { sessionStorage.removeItem("eco-jeton"); sessionStorage.removeItem("eco-moi"); sessionStorage.removeItem("eco-journal"); } catch (e) {}
   document.getElementById("journal-liste").innerHTML = "";
   document.getElementById("membres").hidden = true;
   voirPorte = !!message;
@@ -712,13 +716,14 @@ document.getElementById("form-verrou").addEventListener("submit", async ev => {
 
 document.getElementById("form-mdp").addEventListener("submit", async ev => {
   ev.preventDefault();
-  mdp = document.getElementById("mdp").value;
+  mdp = document.getElementById("mdp").value; jeton = "";
   moi = document.getElementById("moi").value;
   try {
     await entrer();
     // Ruben or Corentin may log in with the 12-digit code: the journal and members then open without asking again.
     if (/^\d{12}$/.test(mdp)) codeJournal = mdp;
-    try { sessionStorage.setItem("eco-mdp", mdp); sessionStorage.setItem("eco-moi", moi); if (codeJournal) sessionStorage.setItem("eco-journal", codeJournal); } catch (e) {}
+    if (jeton) mdp = "";
+    try { sessionStorage.setItem("eco-jeton", jeton); sessionStorage.setItem("eco-moi", moi); if (codeJournal) sessionStorage.setItem("eco-journal", codeJournal); } catch (e) {}
     document.getElementById("mdp").value = "";
   } catch (e) {
     if (e.message === "bloque") return;
@@ -731,6 +736,7 @@ document.getElementById("form-mdp").addEventListener("submit", async ev => {
 });
 async function entrer() {
   const qui = await api("/moi");
+  jeton = qui.jeton || "";
   organisateur = qui.organisateur; gardien = !!qui.gardien;
   connecte = true; voirPorte = false;
   try { sessionStorage.removeItem("eco-ratees"); } catch (e) {}
@@ -747,7 +753,7 @@ document.getElementById("form-reglages").addEventListener("submit", async ev => 
   const info = document.getElementById("info-reglages");
   const n = Number(document.getElementById("boites").value);
   const r = await fetch(API + "/reglages", { method: "PUT",
-    headers: { "Content-Type": "application/json", "X-Mdp": mdp, "X-Prenom": normaliser(moi), "X-Code": document.getElementById("code").value },
+    headers: { "Content-Type": "application/json", ...acces(), "X-Code": document.getElementById("code").value },
     body: JSON.stringify({ boites: n }) });
   if (r.ok) { regles(n); afficherTout(); info.textContent = `C'est réglé : ${n} boîtes, score maximum ${3 * n}.`; document.getElementById("code").value = ""; }
   else if (r.status === 409) info.textContent = `Déjà changé il y a moins d'une heure : réessaie dans ${(await r.json()).minutes} min, ou utilise le code du journal.`;
@@ -766,7 +772,7 @@ setInterval(() => {
   if (connecte && (p === "ouvert" || p === "compte") && Date.now() - dernierMembres >= 10000) charger();
 }, 250);
 chargerPublic();
-if (mdp && moi) entrer().catch(e => { if (e.message !== "bloque") deconnecter(e.message === "mdp" ? "" : e.message); });
+if (jeton && moi) entrer().catch(e => { if (e.message !== "bloque") deconnecter(e.message === "mdp" ? "" : e.message); });
 </script>
 </body>
 </html>

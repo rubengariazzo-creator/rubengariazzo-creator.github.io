@@ -65,7 +65,6 @@ async function mount(root) {
     const lib = await loadPdfjs();
     pdf = await lib.getDocument({
       url: src,
-      isEvalSupported: false,
       standardFontDataUrl: "/assets/pdfjs/standard_fonts/",
       wasmUrl: "/assets/pdfjs/wasm/",
       iccUrl: "/assets/pdfjs/iccs/",
