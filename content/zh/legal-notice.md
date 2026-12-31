@@ -24,7 +24,9 @@ description: "Ruben Gariazzo 网站的法律声明：发布者、出版负责人
 
 ## 第三方资源
 
-除两种情况外，本网站的每个页面都只从 GitHub Pages 加载，而这两种情况都需要你主动点击才会触发。第一种：无人机救援游戏（在其项目页面上）会从公共 CDN `cdn.jsdelivr.net`（由 Volentio JSD Limited 运营）加载 Pyodide 运行环境（编译为 WebAssembly 的 CPython），这样该页面上展示的 Python 脚本才能真正在你的浏览器中运行。和从任何第三方服务器获取文件一样，这会让该 CDN 获得你浏览器通常的技术连接数据（包括你的 IP 地址），详见 [jsDelivr 隐私政策](https://www.jsdelivr.com/terms/privacy-policy)；该政策称其不使用 cookie，也不跟踪个人用户。只有当你选择打开并使用这个游戏时才会发生。第二种：伊卡洛斯（Icarus）项目页面上的两段视频托管在 YouTube（Google）上。只有在你点击它们的缩略图（由本站提供）之后，才会通过不使用 cookie 的域名 `youtube-nocookie.com` 加载；在此之前不会向 YouTube 发送任何请求。视频开始播放后，YouTube 会获得你浏览器通常的技术数据（包括你的 IP 地址），并可能设置 cookie，详见 [Google 隐私政策](https://policies.google.com/privacy)。除此之外，没有任何页面向 GitHub Pages 以外发出请求。
+除本节末尾提到的两个页面以及以下两种情况外，本网站的每个页面都只从 GitHub Pages 加载，而以下两种情况都需要你主动点击才会触发。第一种：无人机救援游戏（在其项目页面上）会从公共 CDN `cdn.jsdelivr.net`（由 Volentio JSD Limited 运营）加载 Pyodide 运行环境（编译为 WebAssembly 的 CPython），这样该页面上展示的 Python 脚本才能真正在你的浏览器中运行。和从任何第三方服务器获取文件一样，这会让该 CDN 获得你浏览器通常的技术连接数据（包括你的 IP 地址），详见 [jsDelivr 隐私政策](https://www.jsdelivr.com/terms/privacy-policy)；该政策称其不使用 cookie，也不跟踪个人用户。只有当你选择打开并使用这个游戏时才会发生。第二种：伊卡洛斯（Icarus）项目页面上的两段视频托管在 YouTube（Google）上。只有在你点击它们的缩略图（由本站提供）之后，才会通过不使用 cookie 的域名 `youtube-nocookie.com` 加载；在此之前不会向 YouTube 发送任何请求。视频开始播放后，YouTube 会获得你浏览器通常的技术数据（包括你的 IP 地址），并可能设置 cookie，详见 [Google 隐私政策](https://policies.google.com/privacy)。
+
+[Écolo'Phi](/eco/) 页面和 [Dreamscape 排行榜](/dreamscape-classement/)页面会向我托管在 Cloudflare 上的服务发出请求。本站还设有一些虚假地址，用于识别恶意机器人；它们会记录国家、网络运营商和浏览器，但从不记录 IP 地址，保存约 90 天。
 
 ## 知识产权
 
