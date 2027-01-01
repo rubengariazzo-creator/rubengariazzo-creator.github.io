@@ -130,12 +130,12 @@ function drawIntro(canvas, t) {
 
   // The two compass arcs, each with its turning radius. The left one follows
   // the right one a moment later, in the yellow outline too.
-  const late = (side) => (side < 0 ? 0.28 : 0);
+  const late = (side) => (side < 0 ? 0.5 : 0);
   for (const g of [1, -1]) {
     const at = t - late(g);
-    const sweep = seg(at, 0.65, 1.5);
+    const sweep = seg(at, 0.55, 1.25);
     const angle = -0.3 + 1.25 * sweep;
-    const compass = seg(at, 0.55, 0.7) * (1 - seg(at, 1.45, 1.7));
+    const compass = seg(at, 0.45, 0.6) * (1 - seg(at, 1.2, 1.4));
     line(arc(g, -0.3, 0.95), sweep, INK, 1.2, 0.85 * faint);
     line([[-g * CENTRE, BASE], arc(g, angle, angle, 1)[0]], 1, ACCENT, 1, 0.8 * compass);
     dot(-g * CENTRE, BASE, 3, 0.9 * compass, true);
@@ -143,7 +143,7 @@ function drawIntro(canvas, t) {
 
   // The rocket.
   for (const g of [1, -1]) {
-    line(arc(g, 0, TIP_ANGLE), seg(t - late(g), 1.45, 1.9), ACCENT, 2.2, 1, lift);
+    line(arc(g, 0, TIP_ANGLE), seg(t - late(g), 1.3, 1.7), ACCENT, 2.2, 1, lift);
     line([[g * R, BASE], [g * R, 0]], seg(t, 2.1, 2.6), INK, 1.5, 1, lift);
     line(FIN.map(([x, y]) => [g * x, y]), seg(t, 2.3, 2.85), ACCENT, 1.8, 1, lift);
     dot(g * 26, BASE - 10, Math.max(0.8, 2.8 * s), seg(t, 1.8, 2), false, lift);

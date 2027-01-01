@@ -16,7 +16,7 @@ layout: layouts/base.njk
     </div>
   </div>
   <script src="/assets/js/scroll-video.js?v={{ buildId }}" defer></script>
-  <script type="module" src="/assets/app-dist/smooth-scroll.js"></script>
+  <script type="module" src="/assets/app-dist/smooth-scroll.js?v={{ buildId }}"></script>
   {%- elif hero %}
   <figure class="project-hero">
     {%- if hero.type == "video" %}

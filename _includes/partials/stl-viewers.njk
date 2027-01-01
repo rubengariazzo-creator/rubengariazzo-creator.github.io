@@ -11,5 +11,6 @@
 {%- endif %}
 {%- endfor %}
 </div>
+{# No ?v= here: the 3D chunks import app.js by its bare address, a second address would load React twice. #}
 <script type="module" src="/assets/app-dist/app.js"></script>
 {%- endif %}
