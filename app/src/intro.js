@@ -15,6 +15,8 @@ const BASE = TIP - CONE;
 const RHO = (R * R + CONE * CONE) / (2 * R); // tangent ogive radius, about 456 mm
 const CENTRE = RHO - R;
 const TIP_ANGLE = Math.asin(CONE / RHO);
+const MASS = TIP - 495; // centre of mass at lift-off, from the StabTraj file
+const PRESSURE = TIP - 991; // centre of pressure, same source
 const FIN = [[R, 130], [170, 30], [170, -50], [R, 0]];
 
 // Marks on the drawing's own timeline, which is played in exactly DURATION_MS.
@@ -120,13 +122,47 @@ function drawIntro(canvas, t) {
 
   // Construction lines.
   const far = 3000;
-  const faint = (1 - 0.62 * zoom) * (1 - seg(t, LIFTOFF, LIFTOFF + 0.4));
+  const faint = (1 - 0.45 * zoom) * (1 - seg(t, LIFTOFF, LIFTOFF + 0.4));
   const guide = (pts, t0) => line(pts, seg(t, t0, t0 + 0.75), INK, 0.8, 0.45 * faint);
   guide([[0, far], [0, -far]], 0);
   guide([[-far, BASE], [far, BASE]], 0.12);
   guide([[far, TIP], [-far, TIP]], 0.24);
   guide([[R, -far], [R, far]], 0.3);
   guide([[-R, far], [-R, -far]], 0.36);
+
+  // How the cone is found: the chord from base to tip, and the line square to
+  // it through its middle, which leads to the compass centre.
+  const along = ([x0, y0], [x1, y1], a, b) => [a, b].map((k) => [x0 + (x1 - x0) * k, y0 + (y1 - y0) * k]);
+  const aid = (pts, t0, alpha = 0.4, time = 0.55) =>
+    line(pts, seg(t, t0, t0 + time), INK, 0.8, alpha * (1 - 0.3 * zoom) * (1 - seg(t, LIFTOFF, LIFTOFF + 0.4)));
+  for (const g of [1, -1]) {
+    const wait = g < 0 ? 0.5 : 0;
+    aid(along([g * R, BASE], [0, TIP], -0.35, 1.3), 0.75 + wait);
+    aid(along([(g * R) / 2, BASE + CONE / 2], [-g * CENTRE, BASE], -0.3, 1), 0.9 + wait, 0.3);
+  }
+  const ring = (y, radius) => Array.from({ length: 49 }, (_, i) =>
+    [radius * Math.sin((i * Math.PI) / 24), y + radius * Math.cos((i * Math.PI) / 24)]);
+  aid(ring(BASE, R), 1.0, 0.35);
+
+  // The fins: root, span and sweep, every edge carried on past the part. On the
+  // right the long lines stop short of the name.
+  if (t > 1.9) {
+    aid([[-170, 1300], [-170, -250]], 2.0, 0.6);
+    aid([[170, -250], [170, 165]], 2.05, 0.6);
+    [130, 30, 0, -50].forEach((y, i) => aid([[-420, y], [420, y]], 2.0 + i * 0.06, 0.6));
+    for (const g of [1, -1]) {
+      aid(along([g * R, 130], [g * 170, 30], -0.75, 2.1), 2.1, 0.65);
+      aid(along([g * R, 0], [g * 170, -50], -0.75, 2.1), 2.16, 0.65);
+      aid([[g * 105.75, 150], [g * 105.75, -80]], 2.25, 0.45);
+    }
+    aid(ring(0, 170), 2.1, 0.5, 0.7);
+
+    // Centre of mass and centre of pressure, as marks on the axis.
+    for (const [y, at] of [[MASS, 2.3], [PRESSURE, 2.4]]) {
+      aid([[-330, y], [60, y]], at, 0.6);
+      aid(ring(y, 17), at + 0.1, 0.9, 0.35);
+    }
+  }
 
   // The two compass arcs, each with its turning radius. The left one follows
   // the right one a moment later, in the yellow outline too.
