@@ -30,6 +30,8 @@
 import { gsap } from "gsap";
 import { SplitText } from "gsap/SplitText";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { playIntro } from "./intro.js";
+import { preloadSite } from "./preload-site.js";
 
 gsap.registerPlugin(SplitText, ScrollTrigger);
 
@@ -686,250 +688,31 @@ function initInvaderGame() {
   });
 }
 
-// Session-gated opening sequence, on whichever page is opened first, plays once per browser
-// session (sessionStorage-gated so a second visit or a reload never repeats
-// it). Its "progress" is the real mount of GlassHero -- NOT drei's
-// useProgress hook as originally planned: GlassHero's scene is entirely
-// procedural (a generated latheGeometry + Lightformer primitives, no
-// useLoader call anywhere in it), so nothing ever queues on the loading
-// manager useProgress reads and it would report 100% instantly, making a
-// progress bar built on it fake despite looking real. Watching main.jsx's own
-// "is-ready" class (added the moment the WebGL canvas is created and about to
-// render its first frame) is the actually-honest equivalent for this
-// specific hero. A hard 15s safety timeout and a 500ms display floor mean it
-// never hangs on a slow/blocked load and never flashes on a warm cache.
+// Opening sequence (intro.js): first page of the session only, whichever it is.
 const INTRO_SESSION_KEY = "introShown";
-const INTRO_MAX_WAIT_MS = 15000;
 
-// One 300x300 SVG, two colours (light line, light burgundy accent), played as a single
-// movement. A pendulum hangs from a bracket and swings left to right. Before
-// it has even come to rest, its rod starts rolling itself up end first (the rod
-// is exactly one circumference long, L = 2*pi*R) into a ring that slides to the
-// centre; the bob, still travelling, drops into the middle as the hub, ten
-// spokes and five lug nuts are drawn, and the wheel keeps turning with the
-// swing's momentum, slowing to a stop. Geometry is integrated from curvature
-// every frame, so the roll-up is a real roll-up and not a cross-fade.
-const WHEEL_R = 38;
-const WHEEL_L = 2 * Math.PI * WHEEL_R;
-const WHEEL_PIVOT = [150, 24];
-const WHEEL_SPOKES = 10;
-const WHEEL_LUGS = 5;
-const WHEEL_SWING = (38 * Math.PI) / 180;
-const smoothstep01 = (t) => {
-  const c = Math.min(1, Math.max(0, t));
-  return c * c * (3 - 2 * c);
-};
+const pageLoaded = () => new Promise((resolve) => {
+  if (document.readyState === "complete") resolve();
+  else window.addEventListener("load", resolve, { once: true });
+});
 
-function wheelGeometry(phi, curl, shift) {
-  // Heading is measured from +x with y pointing down, so straight down is 90deg.
-  const theta0 = Math.PI / 2 - phi;
-  const N = 120;
-  const ds = WHEEL_L / N;
-  const edge = 4;
-  let x = WHEEL_PIVOT[0];
-  let y = WHEEL_PIVOT[1];
-  let th = theta0;
-  const pts = [[x, y]];
-  for (let i = 0; i < N; i++) {
-    const s = i * ds;
-    const k = smoothstep01((s - (WHEEL_L - curl) + edge) / (2 * edge)) / WHEEL_R;
-    th += ds * k;
-    x += ds * Math.cos(th);
-    y += ds * Math.sin(th);
-    pts.push([x, y]);
-  }
-  const cx = WHEEL_PIVOT[0] - WHEEL_R * Math.sin(theta0);
-  const cy = WHEEL_PIVOT[1] + WHEEL_R * Math.cos(theta0);
-  const dx = shift * (150 - cx);
-  const dy = shift * (150 - cy);
-  return { pts: pts.map(([px, py]) => [px + dx, py + dy]), cx: cx + dx, cy: cy + dy };
-}
-
-function buildWheelIntro() {
-  const NS = "http://www.w3.org/2000/svg";
-  const svg = document.createElementNS(NS, "svg");
-  svg.setAttribute("viewBox", "0 0 300 300");
-  svg.setAttribute("class", "intro-overlay-wheel");
-  const make = (tag, attrs, parent = svg) => {
-    const el = document.createElementNS(NS, tag);
-    Object.entries(attrs).forEach(([k, v]) => el.setAttribute(k, v));
-    parent.appendChild(el);
-    return el;
-  };
-  const [px, py] = WHEEL_PIVOT;
-  // Faint guide: the arc the bob is about to sweep.
-  const a0 = Math.PI / 2 - -WHEEL_SWING;
-  const a1 = Math.PI / 2 - WHEEL_SWING;
-  const arc = make("path", {
-    d: `M${(px + WHEEL_L * Math.cos(a0)).toFixed(1)} ${(py + WHEEL_L * Math.sin(a0)).toFixed(1)}A${WHEEL_L.toFixed(1)} ${WHEEL_L.toFixed(1)} 0 0 0 ${(px + WHEEL_L * Math.cos(a1)).toFixed(1)} ${(py + WHEEL_L * Math.sin(a1)).toFixed(1)}`,
-    class: "intro-wheel-thin intro-wheel-guide",
-  });
-  // Mounting bracket and pivot.
-  const mount = make("g", { class: "intro-wheel-mount" });
-  make("rect", { x: px - 18, y: py - 15, width: 36, height: 7, rx: 2.5, class: "intro-wheel-thin" }, mount);
-  make("circle", { cx: px - 11, cy: py - 11.5, r: 1.3, class: "intro-wheel-dot" }, mount);
-  make("circle", { cx: px + 11, cy: py - 11.5, r: 1.3, class: "intro-wheel-dot" }, mount);
-  make("line", { x1: px, y1: py - 8, x2: px, y2: py, class: "intro-wheel-thin" }, mount);
-  const pivot = make("circle", { cx: px, cy: py, r: 2.6, class: "intro-wheel-line" }, mount);
-  const wheel = make("g", {});
-  const inner = make("circle", { cx: 150, cy: 150, r: WHEEL_R * 0.84, class: "intro-wheel-thin", opacity: 0 }, wheel);
-  const spokes = [];
-  for (let i = 0; i < WHEEL_SPOKES; i++) {
-    const a = (i / WHEEL_SPOKES) * Math.PI * 2;
-    spokes.push(make("line", {
-      x1: 150 + 10 * Math.cos(a), y1: 150 + 10 * Math.sin(a),
-      x2: 150 + WHEEL_R * 0.84 * Math.cos(a), y2: 150 + WHEEL_R * 0.84 * Math.sin(a),
-      pathLength: 1, class: "intro-wheel-thin", "stroke-dasharray": 1, "stroke-dashoffset": 1,
-    }, wheel));
-  }
-  const lugs = [];
-  for (let i = 0; i < WHEEL_LUGS; i++) {
-    const a = (i / WHEEL_LUGS) * Math.PI * 2 - Math.PI / 2;
-    lugs.push(make("circle", { cx: 150 + 15.5 * Math.cos(a), cy: 150 + 15.5 * Math.sin(a), r: 1.7, class: "intro-wheel-dot", opacity: 0 }, wheel));
-  }
-  const rod = make("path", { class: "intro-wheel-line", fill: "none" }, wheel);
-  const bob = make("circle", { r: 6.5, class: "intro-wheel-accent" });
-  const glint = make("circle", { r: 1.9, class: "intro-wheel-glint" });
-  return { svg, arc, mount, pivot, wheel, inner, spokes, lugs, rod, bob, glint };
-}
-
-function playWheelIntro(parts, onDone) {
-  const st = { phi: -WHEEL_SWING, curl: 0, shift: 0, slide: 0 };
-  const draw = () => {
-    const g = wheelGeometry(st.phi, st.curl, st.shift);
-    parts.rod.setAttribute("d", "M" + g.pts.map((p) => p[0].toFixed(1) + " " + p[1].toFixed(1)).join("L"));
-    const tip = g.pts[g.pts.length - 1];
-    const bx = tip[0] + (g.cx - tip[0]) * st.slide;
-    const by = tip[1] + (g.cy - tip[1]) * st.slide;
-    const br = 6.5 + 2.2 * st.slide;
-    parts.bob.setAttribute("cx", bx.toFixed(1));
-    parts.bob.setAttribute("cy", by.toFixed(1));
-    parts.bob.setAttribute("r", br.toFixed(1));
-    parts.glint.setAttribute("cx", (bx - br * 0.35).toFixed(1));
-    parts.glint.setAttribute("cy", (by - br * 0.35).toFixed(1));
-    // Everything that belongs to the pendulum fades as the rod rolls up.
-    const straight = Math.max(0, 1 - st.curl / (WHEEL_L * 0.18));
-    parts.arc.setAttribute("opacity", (0.4 * straight).toFixed(2));
-    parts.mount.setAttribute("opacity", Math.max(0, 1 - st.shift * 1.6).toFixed(2));
-  };
-  draw();
-  return gsap
-    .timeline({ onUpdate: draw, onComplete: onDone })
-    // The swing, left extreme to right extreme.
-    .to(st, { phi: WHEEL_SWING, duration: 0.95, ease: "sine.inOut" }, 0)
-    // The roll-up begins while the rod is still travelling (same movement).
-    .to(st, { curl: WHEEL_L + 6, shift: 1, duration: 1.0, ease: "power2.inOut" }, 0.5)
-    // The bob drops into the centre and becomes the hub.
-    .to(st, { slide: 1, duration: 0.4, ease: "power3.inOut" }, 1.1)
-    .to([parts.inner, ...parts.lugs], { opacity: 1, duration: 0.3 }, 1.2)
-    .to(parts.spokes, { attr: { "stroke-dashoffset": 0 }, duration: 0.4, stagger: 0.03, ease: "power1.out" }, 1.2)
-    // The wheel carries on turning with the swing's momentum.
-    .to(parts.wheel, { rotation: 215, svgOrigin: "150 150", duration: 1.0, ease: "power3.out" }, 1.0);
-}
+// The 3D medallion adds "is-ready" once its canvas is about to draw. Narrow
+// screens never show it, so there is nothing to wait for there.
+const heroReady = (container) => new Promise((resolve) => {
+  const mount = container.querySelector(".hero-liquid-mount");
+  const narrow = window.matchMedia("(max-width: 48rem)").matches;
+  if (!mount || narrow || mount.classList.contains("is-ready")) return resolve();
+  new MutationObserver((_, observer) => {
+    if (!mount.classList.contains("is-ready")) return;
+    observer.disconnect();
+    resolve();
+  }).observe(mount, { attributes: true, attributeFilter: ["class"] });
+});
 
 function showOpeningSequence(container) {
-  return new Promise((resolve) => {
-    const overlay = document.createElement("div");
-    overlay.className = "intro-overlay";
-    // Purely a visual transition -- never gates focus or reads content a
-    // screen-reader visitor needs, so it's hidden rather than announced (and
-    // the page underneath is fully present in the accessibility tree the
-    // entire time, never itself hidden behind this).
-    overlay.setAttribute("aria-hidden", "true");
-    const parts = buildWheelIntro();
-    overlay.appendChild(parts.svg);
-    document.body.appendChild(overlay);
-    document.documentElement.classList.remove("intro-pending");
-
-    let heroReady = false;
-    let pageLoaded = false;
-    let animDone = false;
-    let settled = false;
-
-    const maybeFinish = () => {
-      if (settled || !heroReady || !pageLoaded || !animDone) return;
-      settled = true;
-      clearTimeout(safety);
-      clearTimeout(hard);
-      window.removeEventListener("keydown", skip);
-      gsap
-        .timeline({ onComplete: () => { overlay.remove(); resolve(); } })
-        .to(overlay, { clipPath: "inset(0 0 100% 0)", duration: 0.55, ease: "expo.inOut" });
-    };
-
-    // One cycle is always played in full. If the page is not fully loaded when
-    // a cycle ends, the animation starts over instead of lifting early; the
-    // overlay only leaves at the end of a cycle, once everything is loaded.
-    const timeline = playWheelIntro(parts, () => {
-      if (!settled && !(heroReady && pageLoaded)) {
-        animDone = false;
-        timeline.restart();
-        return;
-      }
-      animDone = true;
-      maybeFinish();
-    });
-
-    // A click or key press skips straight to the end instead of making the
-    // visitor sit through a decoration.
-    const skip = () => {
-      timeline.progress(1);
-      heroReady = true;
-      pageLoaded = true;
-      animDone = true;
-      maybeFinish();
-    };
-    overlay.addEventListener("pointerdown", skip, { once: true });
-    window.addEventListener("keydown", skip, { once: true });
-
-    const heroMount = container.querySelector(".hero-liquid-mount");
-    const narrowViewport = window.matchMedia("(max-width: 48rem)").matches;
-    if (!heroMount || narrowViewport || heroMount.classList.contains("is-ready")) {
-      // Nothing to honestly wait for: no hero on this load (narrow viewport --
-      // main.jsx skips mounting it entirely), or it's already ready.
-      heroReady = true;
-    } else {
-      new MutationObserver((_, observer) => {
-        if (heroMount.classList.contains("is-ready")) {
-          observer.disconnect();
-          heroReady = true;
-          maybeFinish();
-        }
-      }).observe(heroMount, { attributes: true, attributeFilter: ["class"] });
-    }
-
-    // "Loaded" means the document, its images and stylesheets (window load) and
-    // the web fonts are all in, so nothing pops in once the overlay lifts.
-    const markLoaded = () => {
-      const fonts = document.fonts ? document.fonts.ready : Promise.resolve();
-      Promise.race([fonts, new Promise((r) => setTimeout(r, 3000))]).then(() => {
-        pageLoaded = true;
-        maybeFinish();
-      });
-    };
-    if (document.readyState === "complete") markLoaded();
-    else window.addEventListener("load", markLoaded, { once: true });
-
-    // Hard stop for a connection that never finishes: after this long the
-    // current cycle is simply the last one (it is not cut short).
-    const safety = setTimeout(() => {
-      heroReady = true;
-      pageLoaded = true;
-      maybeFinish();
-    }, INTRO_MAX_WAIT_MS);
-
-    // Last resort (a hidden tab or a stalled animation loop would otherwise
-    // keep the overlay up): after the safety delay plus one more cycle, end now.
-    const hard = setTimeout(() => {
-      heroReady = true;
-      pageLoaded = true;
-      timeline.progress(1);
-      animDone = true;
-      maybeFinish();
-    }, INTRO_MAX_WAIT_MS + 3500);
-
-    maybeFinish();
-  });
+  const loaded = pageLoaded();
+  loaded.then(preloadSite).catch(() => {});
+  return playIntro(Promise.all([loaded, heroReady(container), document.fonts?.ready]));
 }
 
 function runEntranceTimeline(container, header, isHomeHero) {
