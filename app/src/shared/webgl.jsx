@@ -1,6 +1,4 @@
-// Shared by GlassHero and StlViewer -- both used to reimplement this
-// independently (confirmed by a graphify path query between the two files,
-// which found no shared code between them beyond both importing react).
+// WebGL check and error boundary for the 3D islands.
 import { Component } from "react";
 
 export function supportsWebGL() {

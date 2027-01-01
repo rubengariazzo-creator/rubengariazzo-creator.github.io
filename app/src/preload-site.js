@@ -1,5 +1,7 @@
-// While the opening sequence plays, fetch the rest of the site (same language)
-// into the browser cache: pages, then scripts, then images in the exact size
+// Fetches the rest of the site (same language) into the browser cache. While the
+// opening sequence plays, only bare downloads (pages, 3D scripts): parsing pages
+// and decoding images would make the drawing stutter, so they wait for its end.
+// Then the other scripts, the images in the exact size
 // this screen will ask for, then the 3D models on a wide screen only (4.7 MB is
 // too much for a phone plan). Videos and PDFs stay on demand.
 // Starts after the current page has loaded, and never on a data-saving or very
@@ -32,12 +34,9 @@ const loadImage = (img) => new Promise((resolve) => {
   target.onload = target.onerror = resolve;
 });
 
-export async function preloadSite() {
+export async function preloadSite(introEnd) {
   const net = navigator.connection;
   if (net && (net.saveData || /2g/.test(net.effectiveType || ""))) return;
-
-  // This page first: its below-the-fold images no longer wait for the scroll.
-  document.querySelectorAll('img[loading="lazy"]').forEach((img) => { img.loading = "eager"; });
 
   const lang = langOf(location.pathname);
   const pages = new Set([location.pathname]);
@@ -59,6 +58,12 @@ export async function preloadSite() {
   };
 
   let next = collect(document);
+  await inParallel([...next, ...scripts], fetchText);
+  await introEnd;
+
+  // This page's below-the-fold images no longer wait for the scroll.
+  document.querySelectorAll('img[loading="lazy"]').forEach((img) => { img.loading = "eager"; });
+
   while (next.length) {
     const found = [];
     await inParallel(next, async (path) => {

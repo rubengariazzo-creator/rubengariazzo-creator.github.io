@@ -2,19 +2,24 @@ import { createRoot } from "react-dom/client";
 import { createElement } from "react";
 
 const ISLANDS = {
-  "glass-hero": () => import("./islands/GlassHero.jsx"),
   "stl-viewer": () => import("./islands/StlViewer.jsx"),
 };
 
-const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+// Starting a 3D scene freezes the page for up to a second, so it waits for the
+// opening sequence (page-entrance.js). The delay covers that script failing.
+const introDone = document.documentElement.classList.contains("intro-pending")
+  ? new Promise((resolve) => {
+      window.addEventListener("intro-end", resolve, { once: true });
+      setTimeout(resolve, 8000);
+    })
+  : Promise.resolve();
 
 document.querySelectorAll("[data-react-island]").forEach(async (el) => {
   const name = el.dataset.reactIsland;
-  // Decorative-only under reduced motion: skip the three chunk entirely.
-  if (name === "glass-hero" && reducedMotion) return;
   const load = ISLANDS[name];
   if (!load) return;
   try {
+    await introDone;
     const { default: Island } = await load();
     const onReady = () => el.classList.add("is-ready");
     createRoot(el).render(createElement(Island, { ...el.dataset, onReady }));

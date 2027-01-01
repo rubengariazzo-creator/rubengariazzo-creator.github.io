@@ -479,7 +479,7 @@ function findInvaderSpawnPoint() {
   const blockers = Array.from(
     document.querySelectorAll(
       "a, button, input, textarea, select, [role='button'], [data-glass-cta], .invader-sprite, .invader-toggle, " +
-        "h1, h2, h3, p, li, figure, img, video, canvas, table, .hero-liquid-mount, .highlight-card, .stat-item, .looking-for"
+        "h1, h2, h3, p, li, figure, img, video, canvas, table, .highlight-card, .stat-item, .looking-for"
     )
   ).map((el) => el.getBoundingClientRect());
 
@@ -692,10 +692,11 @@ function initInvaderGame() {
 const INTRO_SESSION_KEY = "introShown";
 
 function showOpeningSequence() {
-  // The current page first, then the rest of the site in the background.
-  if (document.readyState === "complete") preloadSite().catch(() => {});
-  else window.addEventListener("load", () => preloadSite().catch(() => {}), { once: true });
-  return playIntro();
+  const done = playIntro();
+  const preload = () => preloadSite(done).catch(() => {});
+  if (document.readyState === "complete") preload();
+  else window.addEventListener("load", preload, { once: true });
+  return done;
 }
 
 function runEntranceTimeline(container, header, isHomeHero) {
@@ -753,22 +754,23 @@ function init() {
     } catch (err) {
       // Best-effort; see above.
     }
-    try {
-      showOpeningSequence()
-        .catch(() => {
-          document.querySelector(".intro-overlay")?.remove();
-          document.documentElement.classList.remove("intro-pending");
-        })
-        .then(() => runEntranceTimeline(container, header, isHomeHero));
-    } catch (err) {
-      document.documentElement.classList.remove("intro-pending");
-      runEntranceTimeline(container, header, isHomeHero);
-    }
+    // The opening is this page's entrance: no second one on top of it, and the
+    // rest of the setup waits for its end so that the drawing stays smooth.
+    showOpeningSequence()
+      .catch(() => {
+        document.querySelector(".intro-overlay")?.remove();
+        document.documentElement.classList.remove("intro-pending");
+        window.dispatchEvent(new Event("intro-end"));
+      })
+      .then(initPageExtras);
   } else {
     document.documentElement.classList.remove("intro-pending");
     runEntranceTimeline(container, header, isHomeHero);
+    initPageExtras();
   }
+}
 
+function initPageExtras() {
   // Hero-stat callouts (the large numbers added in the stats front-matter):
   // revealed on scroll into view rather than on page load, since they usually
   // sit well below the fold. A real ScrollTrigger use, not one added just

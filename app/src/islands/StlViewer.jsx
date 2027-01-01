@@ -1,6 +1,6 @@
 // Interactive CAD model viewer, reused across project pages that have a real
 // export (Icarus nose cone/fins, Boite a bijoux). Same progressive-enhancement
-// contract as GlassHero: no WebGL -> renders nothing, any error -> caught, falls
+// contract as every island: no WebGL -> renders nothing, any error -> caught, falls
 // back to whatever static image already sits next to the mount point in the page.
 //
 // .3mf files load as a positioned multi-part assembly (3MF preserves each part's

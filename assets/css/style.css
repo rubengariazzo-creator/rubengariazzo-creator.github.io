@@ -1214,7 +1214,7 @@ html {
 
 .hero-liquid-stage {
   position: relative;
-  min-height: clamp(9rem, 22vw, 15rem);
+  padding: clamp(1.5rem, 4vw, 3rem) 0 1.75rem;
   display: flex;
   align-items: center;
   gap: clamp(1.5rem, 4vw, 3rem);
@@ -1238,57 +1238,17 @@ html {
   flex: 0 0 auto;
 }
 
-.hero-liquid-mount {
-  /* No mask-image here on purpose: that circular fade existed to hide the
-     edge of the old bright Lightformer backdrop (the "white halo"), which
-     GlassHero no longer renders -- the medallion's own rounded-square shape
-     is now the only visible edge. A soft burgundy contact-shadow replaces it for
-     a touch of lift instead of a stark glow. */
-  flex: 0 0 auto;
-  width: clamp(9rem, 16vw, 15rem);
-  height: clamp(9rem, 16vw, 15rem);
-  pointer-events: none;
-  opacity: 0;
-  transition: opacity 1.2s var(--ease);
-  filter: drop-shadow(0 0.5rem 1.5rem rgba(122, 31, 46, 0.39));
-}
-
-.hero-liquid-mount.is-ready {
-  opacity: 1;
-}
-
 @media (max-width: 48rem) {
   .hero-liquid-stage {
     gap: 1rem;
   }
 
   /* The serif name is wider than the old sans one: let it shrink and wrap
-     instead of pushing the medallion past the right edge of the screen. */
+     instead of running past the right edge of the screen. */
   .hero-liquid-stage h1 {
     flex: 0 1 auto;
     min-width: 0;
     font-size: clamp(1.9rem, 8vw, 2.25rem);
-  }
-
-  .hero-liquid-mount {
-    /* On desktop the mount comes first in markup and sits to the H1's left;
-       on mobile Ruben asked for it on the right instead. flex: 1 1 auto (the
-       H1 next to it stays flex: 0 0 auto) lets it fill whatever width the
-       heading doesn't need, up to a cap, instead of a fixed size that
-       ignores how much room is actually free. */
-    order: 1;
-    flex: 1 1 auto;
-    width: auto;
-    min-width: 5rem;
-    max-width: 10rem;
-    aspect-ratio: 1;
-    height: auto;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .hero-liquid-mount {
-    display: none;
   }
 }
 

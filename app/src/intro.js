@@ -18,9 +18,10 @@ const TIP_ANGLE = Math.asin(CONE / RHO);
 const FIN = [[R, 130], [170, 30], [170, -50], [R, 0]];
 
 // Marks on the drawing's own timeline, which is played in exactly DURATION_MS.
-const IGNITION = 3.1;
-const LIFTOFF = 3.25;
-const END = 4.3;
+const DRAWN = 3.05; // nothing moves from here to IGNITION
+const IGNITION = 3.5;
+const LIFTOFF = 3.6;
+const END = 4.6;
 const DURATION_MS = 4000;
 
 const clamp = (v) => Math.max(0, Math.min(1, v));
@@ -33,6 +34,8 @@ const arc = (side, a0, a1, n = 60) =>
     const a = a0 + ((a1 - a0) * i) / n;
     return [side * (RHO * Math.cos(a) - CENTRE), BASE + RHO * Math.sin(a)];
   });
+
+let nameOffsets; // width of "", "I", "IC"... at 100px
 
 function drawIntro(canvas, t) {
   const c = canvas.getContext("2d");
@@ -163,7 +166,8 @@ function drawIntro(canvas, t) {
     c.globalAlpha = 1;
   }
 
-  // The name along the body, read upwards, one letter after the other.
+  // The name along the body, read upwards, one letter after the other. Always
+  // the same font size, scaled by the transform: cheaper than a new size per frame.
   if (t > 2.3) {
     c.save();
     c.translate(X(R) + 34 * wide, Y(190) - lift);
@@ -172,18 +176,20 @@ function drawIntro(canvas, t) {
     c.textAlign = "left";
     c.textBaseline = "top";
     c.font = "500 100px Fraunces, Georgia, serif";
+    nameOffsets ??= [..."ICARUS", ""].map((_, i) => c.measureText("ICARUS".slice(0, i)).width);
     // Sized to run from above the fins to just below the cone.
-    const size = (100 * 700 * s) / c.measureText("ICARUS").width;
-    c.font = `500 ${size}px Fraunces, Georgia, serif`;
+    const scale = (700 * s) / nameOffsets[6];
+    c.scale(scale, scale);
     [..."ICARUS"].forEach((letter, i) => {
       c.globalAlpha = seg(t, 2.35 + i * 0.07, 2.65 + i * 0.07);
-      c.fillText(letter, c.measureText("ICARUS".slice(0, i)).width, 0);
+      c.fillText(letter, nameOffsets[i], 0);
     });
     c.restore();
   }
 }
 
-// Resolves at ignition, so the page's own entrance plays while it is uncovered.
+// Resolves when the overlay is gone, and fires "intro-end" on window for the
+// other scripts: nothing heavy may run before that, or the drawing stutters.
 // Runs on the real clock and never waits for the page: Ruben wants 4 seconds
 // flat, whatever has or has not loaded by then.
 export function playIntro() {
@@ -195,38 +201,50 @@ export function playIntro() {
     document.body.appendChild(canvas);
 
     let over = false;
-    const start = performance.now();
+    // The page stays hidden while the rocket is drawn: its first paint takes
+    // up to half a second, so it happens under the still picture instead.
+    const showPage = () => document.documentElement.classList.remove("intro-pending");
+    let start;
+    let end;
 
-    const release = () => {
+    const finish = () => {
+      over = true;
       window.removeEventListener("keydown", skip);
-      canvas.style.pointerEvents = "none";
+      showPage();
+      canvas.remove();
+      window.dispatchEvent(new Event("intro-end"));
       resolve();
     };
     // A click or a key press fades the whole thing out at once.
     function skip() {
+      if (over) return;
       over = true;
       clearTimeout(end);
-      release();
+      canvas.style.pointerEvents = "none";
+      showPage();
       canvas.classList.add("is-skipped");
-      setTimeout(() => canvas.remove(), 260);
+      setTimeout(finish, 260);
     }
-    // A timer, not the last frame: it also fires in a background tab.
-    const end = setTimeout(() => {
-      over = true;
-      canvas.remove();
-      release();
-    }, DURATION_MS);
     const frame = () => {
       if (over) return;
       const t = ((performance.now() - start) / DURATION_MS) * END;
-      if (t >= IGNITION) release();
+      if (t >= IGNITION) canvas.style.pointerEvents = "none";
       drawIntro(canvas, t);
+      if (t >= DRAWN) showPage();
       requestAnimationFrame(frame);
     };
 
     canvas.addEventListener("pointerdown", skip, { once: true });
     window.addEventListener("keydown", skip);
-    document.documentElement.classList.remove("intro-pending");
-    frame();
+    // The clock starts once the first picture is really on screen, so a slow
+    // phone does not miss the beginning. The end is a timer, not a frame: it
+    // also fires if the tab goes to the background meanwhile.
+    drawIntro(canvas, 0);
+    requestAnimationFrame(() => requestAnimationFrame(() => {
+      if (over) return;
+      start = performance.now();
+      end = setTimeout(finish, DURATION_MS);
+      frame();
+    }));
   });
 }
