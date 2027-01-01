@@ -1,8 +1,7 @@
 // Opening sequence, played once per session on whichever page is opened first.
 // The Icarus nose cone is constructed the way an ogive is drawn: two large
 // compass arcs, tangent to the body, meeting at the tip. The view then pulls
-// back to the whole rocket, which waits on its mark until the page is ready and
-// lifts off, opening the page behind it through an ogive-shaped hole.
+// back to the whole rocket, which lifts off, opening the page behind it through an ogive-shaped hole.
 // Every length is in millimetres, from Ruben's own drawing (plan-coiffe.pdf)
 // and the StabTraj file: 190 mm cone, 83 mm diameter, 1143 mm rocket.
 const BG = "#18291d";
@@ -18,10 +17,11 @@ const CENTRE = RHO - R;
 const TIP_ANGLE = Math.asin(CONE / RHO);
 const FIN = [[R, 130], [170, 30], [170, -50], [R, 0]];
 
-const HOLD = 3.1; // the rocket waits here until the page is ready
+// Marks on the drawing's own timeline, which is played in exactly DURATION_MS.
+const IGNITION = 3.1;
 const LIFTOFF = 3.25;
 const END = 4.3;
-const MAX_WAIT_MS = 8000;
+const DURATION_MS = 4000;
 
 const clamp = (v) => Math.max(0, Math.min(1, v));
 const seg = (t, a, b) => {
@@ -59,7 +59,7 @@ function drawIntro(canvas, t) {
   const tail = h / 2 - 546 * wide;
   const full = ((0.66 * w + 0.3 * h) * CONE) / R;
   const rise = clamp((t - LIFTOFF) / (END - LIFTOFF - 0.05));
-  const top = seg(t, HOLD, LIFTOFF) * (tail + (full - tail) * rise ** 3);
+  const top = seg(t, IGNITION, LIFTOFF) * (tail + (full - tail) * rise ** 3);
   const lift = Math.max(0, top - tail);
 
   c.globalAlpha = 1;
@@ -183,10 +183,10 @@ function drawIntro(canvas, t) {
   }
 }
 
-// Resolves at lift-off, so the page's own entrance plays while it is uncovered.
-// `ready` is a promise: the rocket does not leave before it settles (or before
-// MAX_WAIT_MS on a connection that never finishes).
-export function playIntro(ready) {
+// Resolves at ignition, so the page's own entrance plays while it is uncovered.
+// Runs on the real clock and never waits for the page: Ruben wants 4 seconds
+// flat, whatever has or has not loaded by then.
+export function playIntro() {
   return new Promise((resolve) => {
     const canvas = document.createElement("canvas");
     canvas.className = "intro-overlay";
@@ -194,52 +194,39 @@ export function playIntro(ready) {
     canvas.setAttribute("aria-hidden", "true");
     document.body.appendChild(canvas);
 
-    let go = false;
     let over = false;
-    let t = 0;
-    let last = 0;
+    const start = performance.now();
 
     const release = () => {
       window.removeEventListener("keydown", skip);
       canvas.style.pointerEvents = "none";
       resolve();
     };
-    const finish = () => {
-      over = true;
-      canvas.remove();
-      release();
-    };
     // A click or a key press fades the whole thing out at once.
     function skip() {
-      if (over) return;
       over = true;
+      clearTimeout(end);
       release();
       canvas.classList.add("is-skipped");
       setTimeout(() => canvas.remove(), 260);
     }
-    const frame = (now) => {
+    // A timer, not the last frame: it also fires in a background tab.
+    const end = setTimeout(() => {
+      over = true;
+      canvas.remove();
+      release();
+    }, DURATION_MS);
+    const frame = () => {
       if (over) return;
-      // Capped step: a busy moment while loading slows the drawing down
-      // instead of making it jump.
-      const step = last ? Math.min(0.07, (now - last) / 1000) : 0;
-      last = now;
-      const before = t;
-      t += step;
-      if (!go && t > HOLD) t = HOLD;
-      if (before <= HOLD && t > HOLD) release();
-      if (t >= END) return finish();
+      const t = ((performance.now() - start) / DURATION_MS) * END;
+      if (t >= IGNITION) release();
       drawIntro(canvas, t);
       requestAnimationFrame(frame);
     };
 
-    Promise.race([ready, new Promise((r) => setTimeout(r, MAX_WAIT_MS))]).then(() => { go = true; });
-    // Last resort if the animation loop stalls.
-    setTimeout(() => { if (!over) finish(); }, MAX_WAIT_MS + 7000);
     canvas.addEventListener("pointerdown", skip, { once: true });
     window.addEventListener("keydown", skip);
-
-    drawIntro(canvas, 0);
     document.documentElement.classList.remove("intro-pending");
-    requestAnimationFrame(frame);
+    frame();
   });
 }

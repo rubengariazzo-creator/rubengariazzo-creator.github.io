@@ -691,28 +691,11 @@ function initInvaderGame() {
 // Opening sequence (intro.js): first page of the session only, whichever it is.
 const INTRO_SESSION_KEY = "introShown";
 
-const pageLoaded = () => new Promise((resolve) => {
-  if (document.readyState === "complete") resolve();
-  else window.addEventListener("load", resolve, { once: true });
-});
-
-// The 3D medallion adds "is-ready" once its canvas is about to draw. Narrow
-// screens never show it, so there is nothing to wait for there.
-const heroReady = (container) => new Promise((resolve) => {
-  const mount = container.querySelector(".hero-liquid-mount");
-  const narrow = window.matchMedia("(max-width: 48rem)").matches;
-  if (!mount || narrow || mount.classList.contains("is-ready")) return resolve();
-  new MutationObserver((_, observer) => {
-    if (!mount.classList.contains("is-ready")) return;
-    observer.disconnect();
-    resolve();
-  }).observe(mount, { attributes: true, attributeFilter: ["class"] });
-});
-
-function showOpeningSequence(container) {
-  const loaded = pageLoaded();
-  loaded.then(preloadSite).catch(() => {});
-  return playIntro(Promise.all([loaded, heroReady(container), document.fonts?.ready]));
+function showOpeningSequence() {
+  // The current page first, then the rest of the site in the background.
+  if (document.readyState === "complete") preloadSite().catch(() => {});
+  else window.addEventListener("load", () => preloadSite().catch(() => {}), { once: true });
+  return playIntro();
 }
 
 function runEntranceTimeline(container, header, isHomeHero) {
@@ -771,7 +754,7 @@ function init() {
       // Best-effort; see above.
     }
     try {
-      showOpeningSequence(container)
+      showOpeningSequence()
         .catch(() => {
           document.querySelector(".intro-overlay")?.remove();
           document.documentElement.classList.remove("intro-pending");
