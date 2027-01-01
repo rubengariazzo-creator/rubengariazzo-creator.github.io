@@ -165,12 +165,17 @@ function drawIntro(canvas, t) {
     // line square to it through its middle.
     guide([g * R, BASE], [0, TIP], 0.75 + late(g), 0.36, 0.55);
     guide([(g * R) / 2, BASE + CONE / 2], [-g * CENTRE, BASE], 0.9 + late(g), 0.3, 0.55);
-    // The arc with its turning radius; the compass then closes the circle.
+    // The arc with its turning radius. It then grows both ways into the half
+    // circle facing the rocket, and leaves straight for the edge of the screen.
     const sweep = seg(at, 0.55, 1.25);
     const angle = -0.3 + 1.25 * sweep;
     const compass = seg(at, 0.45, 0.6) * (1 - seg(at, 1.2, 1.4));
     line(arc(g, -0.3, 0.95), sweep, INK, 1.2, 0.85 * faint);
-    line(arc(g, 0.95, 2 * Math.PI - 0.3, 120), clamp((at - 1.25) / 0.75), INK, 1.2, 0.85 * faint);
+    const edge = -g * Math.max(halfW, CENTRE);
+    for (const [a0, a1] of [[0.95, Math.PI / 2], [-0.3, -Math.PI / 2]]) {
+      const half = arc(g, a0, a1);
+      line([...half, [edge, half[60][1]]], seg(at, 1.2, 2.1), INK, 1.2, 0.85 * faint);
+    }
     line([[-g * CENTRE, BASE], arc(g, angle, angle, 1)[0]], 1, ACCENT, 1, 0.8 * compass);
     dot(-g * CENTRE, BASE, 3, 0.9 * compass, true);
   }
