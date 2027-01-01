@@ -20,9 +20,9 @@ const PRESSURE = TIP - 991; // centre of pressure, same source
 const FIN = [[R, 130], [170, 30], [170, -50], [R, 0]];
 
 // Marks on the drawing's own timeline, which is played in exactly DURATION_MS.
-const DRAWN = 3.05; // nothing moves from here to IGNITION
-const IGNITION = 3.5;
-const LIFTOFF = 3.6;
+const DRAWN = 3.25; // nothing moves from here to IGNITION
+const IGNITION = 3.55;
+const LIFTOFF = 3.65;
 const END = 4.6;
 const DURATION_MS = 4000;
 
@@ -53,7 +53,7 @@ function drawIntro(canvas, t) {
   // Camera: from the cone alone to the whole rocket.
   const near = Math.min((h * 0.6) / CONE, (w * 0.42) / (2 * R));
   const wide = (h * 0.8) / 1193;
-  const zoom = seg(t, 2.0, 2.9);
+  const zoom = seg(t, 1.9, 2.5);
   const s = near * Math.pow(wide / near, zoom);
   const cy = 1040 - 494 * ((1 / s - 1 / near) / (1 / wide - 1 / near));
   const X = (x) => w / 2 + x * s;
@@ -120,76 +120,89 @@ function drawIntro(canvas, t) {
     c.globalAlpha = 1;
   };
 
-  // Construction lines.
-  const far = 3000;
-  const faint = (1 - 0.45 * zoom) * (1 - seg(t, LIFTOFF, LIFTOFF + 0.4));
-  const guide = (pts, t0) => line(pts, seg(t, t0, t0 + 0.75), INK, 0.8, 0.45 * faint);
-  guide([[0, far], [0, -far]], 0);
-  guide([[-far, BASE], [far, BASE]], 0.12);
-  guide([[far, TIP], [-far, TIP]], 0.24);
-  guide([[R, -far], [R, far]], 0.3);
-  guide([[-R, far], [-R, -far]], 0.36);
-
-  // How the cone is found: the chord from base to tip, and the line square to
-  // it through its middle, which leads to the compass centre.
-  const along = ([x0, y0], [x1, y1], a, b) => [a, b].map((k) => [x0 + (x1 - x0) * k, y0 + (y1 - y0) * k]);
-  const aid = (pts, t0, alpha = 0.4, time = 0.55) =>
-    line(pts, seg(t, t0, t0 + time), INK, 0.8, alpha * (1 - 0.3 * zoom) * (1 - seg(t, LIFTOFF, LIFTOFF + 0.4)));
-  for (const g of [1, -1]) {
-    const wait = g < 0 ? 0.5 : 0;
-    aid(along([g * R, BASE], [0, TIP], -0.35, 1.3), 0.75 + wait);
-    aid(along([(g * R) / 2, BASE + CONE / 2], [-g * CENTRE, BASE], -0.3, 1), 0.9 + wait, 0.3);
-  }
-  const ring = (y, radius) => Array.from({ length: 49 }, (_, i) =>
-    [radius * Math.sin((i * Math.PI) / 24), y + radius * Math.cos((i * Math.PI) / 24)]);
-  aid(ring(BASE, R), 1.0, 0.35);
-
-  // The fins: root, span and sweep, every edge carried on past the part. On the
-  // right the long lines stop short of the name.
-  if (t > 1.9) {
-    aid([[-170, 1300], [-170, -250]], 2.0, 0.6);
-    aid([[170, -250], [170, 165]], 2.05, 0.6);
-    [130, 30, 0, -50].forEach((y, i) => aid([[-420, y], [420, y]], 2.0 + i * 0.06, 0.6));
-    for (const g of [1, -1]) {
-      aid(along([g * R, 130], [g * 170, 30], -0.75, 2.1), 2.1, 0.65);
-      aid(along([g * R, 0], [g * 170, -50], -0.75, 2.1), 2.16, 0.65);
-      aid([[g * 105.75, 150], [g * 105.75, -80]], 2.25, 0.45);
+  // Construction lines. Each one runs through two points and on to both edges
+  // of the screen, whatever the camera shows, so none stops halfway.
+  const faint = (1 - 0.3 * zoom) * (1 - seg(t, LIFTOFF, LIFTOFF + 0.4));
+  const halfW = w / 2 / s + 5;
+  const halfH = h / 2 / s + 5;
+  const across = ([x0, y0], [x1, y1]) => {
+    const dx = x1 - x0;
+    const dy = y1 - y0;
+    let from = -Infinity;
+    let to = Infinity;
+    for (const [d, lo, hi] of [[dx, -halfW - x0, halfW - x0], [dy, cy - halfH - y0, cy + halfH - y0]]) {
+      if (Math.abs(d) < 1e-9) {
+        if (lo > 0 || hi < 0) return null;
+      } else {
+        from = Math.max(from, Math.min(lo / d, hi / d));
+        to = Math.min(to, Math.max(lo / d, hi / d));
+      }
     }
-    aid(ring(0, 170), 2.1, 0.5, 0.7);
+    return from < to ? [[x0 + dx * from, y0 + dy * from], [x0 + dx * to, y0 + dy * to]] : null;
+  };
+  const guide = (p, q, t0, alpha = 0.42, time = 0.7) => {
+    const pts = t > t0 && across(p, q);
+    if (pts) line(pts, seg(t, t0, t0 + time), INK, 0.8, alpha * faint);
+  };
+  const ring = (y, radius, t0, alpha, time) =>
+    line(Array.from({ length: 49 }, (_, i) =>
+      [radius * Math.sin((i * Math.PI) / 24), y + radius * Math.cos((i * Math.PI) / 24)]),
+    seg(t, t0, t0 + time), INK, 0.8, alpha * faint);
 
-    // Centre of mass and centre of pressure, as marks on the axis.
-    for (const [y, at] of [[MASS, 2.3], [PRESSURE, 2.4]]) {
-      aid([[-330, y], [60, y]], at, 0.6);
-      aid(ring(y, 17), at + 0.1, 0.9, 0.35);
-    }
-  }
+  guide([0, TIP], [0, BASE], 0);
+  guide([-R, BASE], [R, BASE], 0.12);
+  guide([R, TIP], [-R, TIP], 0.24);
+  guide([R, BASE], [R, TIP], 0.3);
+  guide([-R, TIP], [-R, BASE], 0.36);
 
-  // The two compass arcs, each with its turning radius. The left one follows
-  // the right one a moment later, in the yellow outline too.
+  // The left half of the cone follows the right one a moment later, in the
+  // yellow outline too.
   const late = (side) => (side < 0 ? 0.5 : 0);
+  ring(BASE, R, 1.0, 0.4, 0.55);
   for (const g of [1, -1]) {
     const at = t - late(g);
+    // How the compass centre is found: the chord from base to tip, and the
+    // line square to it through its middle.
+    guide([g * R, BASE], [0, TIP], 0.75 + late(g), 0.36, 0.55);
+    guide([(g * R) / 2, BASE + CONE / 2], [-g * CENTRE, BASE], 0.9 + late(g), 0.3, 0.55);
+    // The arc with its turning radius; the compass then closes the circle.
     const sweep = seg(at, 0.55, 1.25);
     const angle = -0.3 + 1.25 * sweep;
     const compass = seg(at, 0.45, 0.6) * (1 - seg(at, 1.2, 1.4));
     line(arc(g, -0.3, 0.95), sweep, INK, 1.2, 0.85 * faint);
+    line(arc(g, 0.95, 2 * Math.PI - 0.3, 120), clamp((at - 1.25) / 0.75), INK, 1.2, 0.85 * faint);
     line([[-g * CENTRE, BASE], arc(g, angle, angle, 1)[0]], 1, ACCENT, 1, 0.8 * compass);
     dot(-g * CENTRE, BASE, 3, 0.9 * compass, true);
   }
 
+  // Once the whole rocket is in view: centre of mass, centre of pressure, then
+  // the fins with their root, tip, span, mid-span and every edge.
+  guide([-R, MASS], [R, MASS], 2.25, 0.5, 0.45);
+  ring(MASS, 17, 2.35, 0.9, 0.35);
+  guide([R, PRESSURE], [-R, PRESSURE], 2.35, 0.5, 0.45);
+  ring(PRESSURE, 17, 2.45, 0.9, 0.35);
+  [130, 30, 0, -50].forEach((y, i) => guide([-R, y], [R, y], 2.3 + i * 0.05, 0.5, 0.45));
+  for (const g of [1, -1]) {
+    guide([g * 170, TIP], [g * 170, 0], 2.35, 0.5, 0.45);
+    guide([g * 105.75, TIP], [g * 105.75, 0], 2.45, 0.25, 0.45);
+    guide([g * R, 130], [g * 170, 30], 2.4, 0.55, 0.45);
+    guide([g * R, 0], [g * 170, -50], 2.45, 0.55, 0.45);
+  }
+  ring(0, 170, 2.45, 0.5, 0.5);
+
   // The rocket.
   for (const g of [1, -1]) {
     line(arc(g, 0, TIP_ANGLE), seg(t - late(g), 1.3, 1.7), ACCENT, 2.2, 1, lift);
-    line([[g * R, BASE], [g * R, 0]], seg(t, 2.1, 2.6), INK, 1.5, 1, lift);
-    line(FIN.map(([x, y]) => [g * x, y]), seg(t, 2.3, 2.85), ACCENT, 1.8, 1, lift);
+    line([[g * R, BASE], [g * R, 0]], seg(t, 2.15, 2.7), INK, 1.5, 1, lift);
+    line(FIN.map(([x, y]) => [g * x, y]), seg(t, 2.65, 3.2), ACCENT, 1.8, 1, lift);
     dot(g * 26, BASE - 10, Math.max(0.8, 2.8 * s), seg(t, 1.8, 2), false, lift);
   }
   line([[-R, BASE], [R, BASE]], seg(t, 1.6, 1.95), ACCENT, 2, 1, lift);
-  line([[-R, 0], [R, 0]], seg(t, 2.5, 2.75), INK, 1.5, 1, lift);
-  line([[0, 130], [0, -50]], seg(t, 2.4, 2.8), ACCENT, 1.8, 1, lift);
+  line([[-R, 0], [R, 0]], seg(t, 2.65, 2.9), INK, 1.5, 1, lift);
+  line([[0, 130], [0, -50]], seg(t, 2.7, 3.1), ACCENT, 1.8, 1, lift);
 
   // The two dimensions of the drawing, shown for a moment.
-  const dims = seg(t, 1.5, 1.75) * (1 - seg(t, 2.1, 2.35));
+  const dims = seg(t, 1.5, 1.75) * (1 - seg(t, 1.95, 2.15));
   if (dims > 0) {
     const low = BASE - 36;
     line([[62, BASE], [62, TIP]], 1, INK, 0.8, 0.8 * dims);
@@ -205,12 +218,10 @@ function drawIntro(canvas, t) {
     c.globalAlpha = 1;
   }
 
-  // The name along the body, read upwards, one letter after the other. Always
+  // The name beside the rocket, clear of the fin-tip line, read upwards, one letter after the other. Always
   // the same font size, scaled by the transform: cheaper than a new size per frame.
-  if (t > 2.3) {
+  if (t > 2.5) {
     c.save();
-    c.translate(X(R) + 34 * wide, Y(190) - lift);
-    c.rotate(-Math.PI / 2);
     c.fillStyle = INK;
     c.textAlign = "left";
     c.textBaseline = "top";
@@ -218,9 +229,12 @@ function drawIntro(canvas, t) {
     nameOffsets ??= [..."ICARUS", ""].map((_, i) => c.measureText("ICARUS".slice(0, i)).width);
     // Sized to run from above the fins to just below the cone.
     const scale = (700 * s) / nameOffsets[6];
+    // Kept inside the right edge on a narrow phone.
+    c.translate(Math.min(X(170) + 16 * wide, Math.max(X(R) + 8, w - 100 * scale - 14)), Y(190) - lift);
+    c.rotate(-Math.PI / 2);
     c.scale(scale, scale);
     [..."ICARUS"].forEach((letter, i) => {
-      c.globalAlpha = seg(t, 2.35 + i * 0.07, 2.65 + i * 0.07);
+      c.globalAlpha = seg(t, 2.55 + i * 0.07, 2.85 + i * 0.07);
       c.fillText(letter, nameOffsets[i], 0);
     });
     c.restore();
